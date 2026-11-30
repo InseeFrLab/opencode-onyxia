@@ -346,7 +346,7 @@ def main() -> int:
                 )
                 default = sb.get_data("/api/model/default")
                 flat = json.dumps(default)
-                check("the default model is onyxia/qwen3-8-27b", "qwen3-8-27b" in flat and "onyxia" in flat, flat[:200])
+                check("the default model is onyxia/inkling2-mini", "inkling2-mini" in flat and "onyxia" in flat, flat[:200])
             finally:
                 sb.stop()
     finally:

@@ -120,9 +120,9 @@ If you only want the SSP Cloud LLM gateway models in your own opencode setup:
 It writes a single, small `~/.config/opencode/opencode.jsonc` (about 130 lines, generated from the full
 config so the two never drift) with:
 
-- the `onyxia` provider and its 3 models (context/output limits, thinking settings and the
-  `#think` / `#build` / `#plan` / `#review` / `#vision` sampling variants),
-- the default model (`onyxia/qwen3-8-27b`) and the small model used for session titles.
+- the `onyxia` provider and its 3 models (context/output limits and the
+  `#build` / `#plan` / `#review` / `#vision` sampling variants),
+- the default model (`onyxia/inkling2-mini`) and the small model used for session titles.
 
 It installs **no** agents, permissions, policies, MCP servers, skills, commands, prompts or `AGENTS.md`, and
 `--claude` cannot be combined with it. Things to know:
@@ -172,7 +172,7 @@ cd ~/work/any-project
 opencode
 ```
 
-- `/models` -> `qwen3-8-27b`, `gemma4-26b-moe`, `qwen3-vl` under
+- `/models` -> `inkling2-mini`, `gemma4-26b-moe`, `qwen3-vl` under
   "SSPCloud LLM (self-hosted)".
 - **Tab** -> switch `build` <-> `plan`.
 - `@python-ds`, `@r-ds`, `@mlops`, `@reviewer`, `@dataviz-vision` -> subagents
