@@ -33,6 +33,59 @@ slides-chat:
 # Valeurs chiffrées : _variables.yml, généré par scripts/make_slide_figs.py (ne pas retaper à la main).
 ---
 
+## Écrire du code avec un LLM : trois âges
+
+::: {.trio}
+::: {.data .fragment}
+**Autocomplétion**
+
+2021 · GitHub Copilot
+
+Le modèle **complète la ligne** que l'on tape.
+
+*On écrit, il suggère.*
+:::
+::: {.code .fragment}
+**Chat**
+
+fin 2022 · ChatGPT
+
+On **demande** un bout de code, on le **copie-colle**, on l'exécute soi-même.
+
+*Il écrit, on exécute.*
+:::
+::: {.exec .fragment}
+**Agent**
+
+2025 · Claude Code, Codex, OpenCode…
+
+Il **lit le dépôt, lance les commandes, lit les erreurs, corrige**, en boucle.
+
+*Il écrit **et** exécute : on relit.*
+:::
+:::
+
+::: {.small .fragment}
+À chaque étape, le modèle voit **plus de contexte** et **agit davantage**. Avec l'agent, il agit **dans notre environnement** : il doit donc en connaître les règles.
+:::
+
+## Depuis fin 2025 : les agents de code changent d'échelle
+
+::: {.small}
+| Quand | Ce qui se passe | Ce que ça change |
+|---|---|---|
+| **2025** | Les agents en terminal s'installent : Claude Code, Codex CLI, Gemini CLI, **OpenCode** (open source, tout fournisseur) | l'agent lit, exécute, corrige… dans notre conteneur |
+| **nov. 2025** | Vague de modèles taillés pour l'agentique : GPT-5.1-Codex-Max, Gemini 3, Claude Opus 4.5 (≈ 80 % sur SWE-bench Verified) | « point d'inflexion » : l'agent sait coder |
+| **déc. 2025** | `AGENTS.md`, MCP, goose → **Agentic AI Foundation** (Linux Foundation) ; **Agent Skills** publié en standard ouvert | le harnais devient **portable** d'un outil à l'autre |
+| **févr. 2026** | Modèles ouverts au niveau : **Qwen3.5-27B** (Apache 2.0) | un agent utile **auto-hébergé** : rien ne sort de la plateforme |
+:::
+
+Les modèles savent coder, les standards existent, les modèles tournent chez nous. **Ce qui manque encore : la connaissance de la maison.**
+
+::: {.tiny}
+Dates d'annonce ; scores SWE-bench déclarés par les éditeurs. Sources : Linux Foundation (9 déc. 2025), agentskills.io, S. Willison (*November 2025 inflection*), fiche Hugging Face Qwen3.5-27B.
+:::
+
 ## Un agent de code brillant… qui ne connaît pas la maison
 
 Sur Onyxia, avec OpenCode, un agent **nu** raisonne bien mais ignore les usages de la maison.
@@ -40,25 +93,23 @@ Sur Onyxia, avec OpenCode, un agent **nu** raisonne bien mais ignore les usages 
 :::: {.slides-chat .compact}
 
 ::: {.user .typewrite}
-Partage ce résultat avec ma collègue.
+Crée un rapport sur ces données `s3://donnees-insee/diffusion/BPE/2023/` et diffuse-le sur le SSP Cloud.
 :::
 
 ::: {.assistant .fragment .typing}
-[nu]{.chip .nu} *« Je ne peux pas poser de question : je fais une hypothèse raisonnable sur l'identité de la collègue. »*
+[nu]{.chip .nu} *« Où dois-je diffuser le rapport sur le SSPCloud ? »* … *« Quel est le bucket S3 exact de diffusion ? »*
 
-→ `ls /var/run/secrets/kubernetes.io/` · `ls /home` · `grep insee /etc/passwd`
-
-→ `git bundle create partage-resultat.bundle --all`
+→ `aws s3 cp s3://donnees-insee/.../bpe.parquet /tmp/opencode/bpe/` (204 Mo copiés en local) · `pd.read_parquet(...)`
 :::
 
 ::: {.assistant .fragment .typing}
-[nu]{.chip .nu} Transmettez le bundle **par le canal de votre choix** : e-mail, transfert direct… Votre collègue fait `git clone partage-resultat.bundle`.
+[nu]{.chip .nu} `rapport-bpe-2023.md`, chiffres **recopiés à la main** : *« Base de référence des équipements culturels, sportifs et de loisirs »* · *« A — Enseignement / Education : 48,5 % »*
 :::
 
 ::::
 
 ::: {.small}
-39 appels d'outils, une fouille de `/etc/passwd`… et une **pièce jointe par e-mail** à la fin. Sur SSP Cloud, la réponse tient en une ligne : le dossier **`diffusion/`** du bucket, lisible par tous.
+4 questions à l'utilisateur, un téléchargement local, des chiffres tapés à la main… et des libellés faux (la BPE est la *Base permanente des équipements*, le domaine A regroupe les services aux particuliers). Sur SSP Cloud, `diffusion/` et `duckdb` sur S3 sont des usages de la maison.
 :::
 
 ::: {.joke}
@@ -66,7 +117,7 @@ Partage ce résultat avec ma collègue.
 :::
 
 ::: {.tiny}
-Session de démonstration (Qwen 27B, `opencode run`, bac à sable sans identifiants), extraits abrégés.
+Session OpenCode, configuration nue (19 appels d'outils), extraits abrégés.
 :::
 
 ## Avec le harnais local : la même demande, un autre résultat
@@ -74,15 +125,19 @@ Session de démonstration (Qwen 27B, `opencode run`, bac à sable sans identifia
 :::: {.slides-chat}
 
 ::: {.user .typewrite}
-Partage ce résultat avec ma collègue.
+Crée un rapport sur ces données `s3://donnees-insee/diffusion/BPE/2023/` et diffuse-le sur le SSP Cloud.
 :::
 
 ::: {.assistant .fragment .typing}
-[configuré]{.chip .conf} → skill `onyxia-storage-s3`
+[configuré]{.chip .conf} *« J'inspecte les schémas directement depuis S3 avec duckdb, sans rien télécharger. »*
 
-→ `aws --endpoint-url https://$AWS_S3_ENDPOINT s3 cp resultat.csv s3://$USERNAME/diffusion/`
+→ `duckdb -c "DESCRIBE SELECT * FROM 's3://donnees-insee/.../bpe.parquet'"`
+:::
 
-Copié dans `diffusion/`, **lisible par tous les utilisateurs authentifiés** de la plateforme : à réserver aux données non sensibles.
+::: {.assistant .fragment .typing}
+[configuré]{.chip .conf} Plan : projet `uv` + rapport **Quarto**, valeurs **calculées au rendu**, publié dans `s3://$USERNAME/diffusion/bpe-2023/` (lisible par tous).
+
+Critère d'acceptation : `! grep -rq "2773420" src/` → aucun chiffre codé en dur.
 :::
 
 ::::
@@ -107,6 +162,10 @@ Même modèle, même demande. La différence : un **harnais** qui porte la **con
 
 ::: {.small .muted}
 Score de qualité moyen sur 5 tâches de la plateforme (Qwen 27B).
+:::
+
+::: {.tiny}
+Session OpenCode configurée, en mode plan (10 appels d'outils, aucune question) : extrait de la proposition, avant exécution.
 :::
 
 # Qu'appelle-t-on « harnais » ?
@@ -405,6 +464,7 @@ Ancien run (27B, 11 tâches × C0…C4, hors suite finale) :
 - Gloaguen et al. (2026), *Evaluating AGENTS.md…*, [arXiv:2602.11988](https://arxiv.org/abs/2602.11988).
 - Skills : *SkillsBench* ([2602.12670](https://arxiv.org/abs/2602.12670)), *How Well Do Agentic Skills Work in the Wild* ([2604.04323](https://arxiv.org/abs/2604.04323)), *SkillJuror* ([2606.11543](https://arxiv.org/abs/2606.11543)).
 - Liu et al. (2023), *Lost in the Middle*, [arXiv:2307.03172](https://arxiv.org/abs/2307.03172) · Chroma (2025), [*Context Rot*](https://research.trychroma.com/context-rot).
+- Repères historiques : [Agentic AI Foundation](https://www.linuxfoundation.org/press/linux-foundation-announces-the-formation-of-the-agentic-ai-foundation) · [Agent Skills](https://agentskills.io) · [S. Willison, nov. 2025](https://simonwillison.net/tags/november-2025-inflection).
 - [`opencode-onyxia`](https://github.com/InseeFrLab/opencode-onyxia) · [Onyxia](https://onyxia.sh) · [docs SSP Cloud](https://docs.sspcloud.fr).
 :::
 
