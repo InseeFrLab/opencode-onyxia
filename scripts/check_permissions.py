@@ -294,6 +294,10 @@ CASES = (
         ("plan", "shell", "rg -n TODO src", "allow"),
         ("plan", "shell", "git log --oneline", "allow"),
         ("plan", "shell", "aws --endpoint-url https://minio.lab.sspcloud.fr s3 ls s3://b/", "allow"),
+        ("plan", "shell", 'echo "== A" && ls && echo "== B"', "allow"),
+        ("plan", "shell", "du -sh data", "allow"),
+        # known limitation: redirections are dropped by the scanner, so plan cannot block a write through them
+        ("plan", "shell", "echo hi > x.txt", "allow"),
         ("plan", "shell", "uv run pytest -q", "ask"),
         ("plan", "shell", "mkdir -p x", "ask"),
         ("plan", "shell", "sudo ls", "deny"),
@@ -303,6 +307,7 @@ CASES = (
         ("reviewer", "shell", "tail -n 5 log.txt", "allow"),
         ("reviewer", "shell", "jq . x.json", "allow"),
         ("reviewer", "shell", "uv run pytest -q", "allow"),
+        ("reviewer", "shell", "echo ok && git status", "allow"),
         ("reviewer", "shell", "rm x", "deny"),
         ("reviewer", "shell", "mkdir x", "deny"),
         ("reviewer", "shell", "sudo ls", "deny"),

@@ -597,9 +597,10 @@
         { "action": "shell", "resource": "aws s3 ls*", "effect": "allow" },
         { "action": "shell", "resource": "aws -* s3 ls*", "effect": "allow" },
         { "action": "shell", "resource": "mc ls*", "effect": "allow" },
-        // harmless output / test / metadata commands models chain between inspections
+        // harmless output / test / metadata commands models chain between inspections (`echo "---" && ls`).
+        // ⚠ Redirections are invisible to these rules (the scanner drops them), so `echo x > f` or
+        // `cat a > b` are allowed: the shell side of plan's read-only mode is best-effort, not a guarantee.
         { "action": "shell", "resource": "echo *", "effect": "allow" },
-        { "action": "shell", "resource": "echo", "effect": "allow" },
         { "action": "shell", "resource": "printf *", "effect": "allow" },
         { "action": "shell", "resource": "true", "effect": "allow" },
         { "action": "shell", "resource": "false", "effect": "allow" },
@@ -613,13 +614,9 @@
         { "action": "shell", "resource": "file *", "effect": "allow" },
         { "action": "shell", "resource": "du *", "effect": "allow" },
         { "action": "shell", "resource": "df*", "effect": "allow" },
-        { "action": "shell", "resource": "ls", "effect": "allow" },
         { "action": "shell", "resource": "uname*", "effect": "allow" },
         { "action": "shell", "resource": "whoami", "effect": "allow" },
         { "action": "shell", "resource": "id", "effect": "allow" },
-        // echo/printf are chain separators, but a redirection would write a file from a read-only agent
-        { "action": "shell", "resource": "echo *>*", "effect": "ask" },
-        { "action": "shell", "resource": "printf *>*", "effect": "ask" },
         { "action": "shell", "resource": "find * -delete*", "effect": "ask" },
         { "action": "shell", "resource": "find * -exec*", "effect": "ask" },
         { "action": "shell", "resource": "* *.env", "effect": "ask" },
@@ -695,7 +692,6 @@
         { "action": "shell", "resource": "which *", "effect": "allow" },
         { "action": "shell", "resource": "date", "effect": "allow" },
         { "action": "shell", "resource": "echo *", "effect": "allow" },
-        { "action": "shell", "resource": "echo", "effect": "allow" },
         { "action": "shell", "resource": "printf *", "effect": "allow" },
         { "action": "shell", "resource": "true", "effect": "allow" },
         { "action": "shell", "resource": "false", "effect": "allow" },
@@ -709,12 +705,9 @@
         { "action": "shell", "resource": "file *", "effect": "allow" },
         { "action": "shell", "resource": "du *", "effect": "allow" },
         { "action": "shell", "resource": "df*", "effect": "allow" },
-        { "action": "shell", "resource": "ls", "effect": "allow" },
         { "action": "shell", "resource": "uname*", "effect": "allow" },
         { "action": "shell", "resource": "whoami", "effect": "allow" },
         { "action": "shell", "resource": "id", "effect": "allow" },
-        { "action": "shell", "resource": "echo *>*", "effect": "deny" },
-        { "action": "shell", "resource": "printf *>*", "effect": "deny" },
         { "action": "shell", "resource": "git status", "effect": "allow" },
         { "action": "shell", "resource": "git status*", "effect": "allow" },
         { "action": "shell", "resource": "git diff*", "effect": "allow" },
