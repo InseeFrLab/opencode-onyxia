@@ -10,7 +10,7 @@
 #   curl -fsSL https://raw.githubusercontent.com/inseefrlab/opencode-onyxia/main/onyxia-init.sh | bash -s -- --version v1.0.0
 #
 # Options:  --version <tag>   release to install (default: latest; env OPENCODE_ONYXIA_VERSION)
-#           anything else      passed to install.sh (--bare, --claude)
+#           anything else      passed to install.sh (--bare, --claude, --model <id>)
 # Env:      OPENCODE_ONYXIA_REPO          GitHub repo to download from (default inseefrlab/opencode-onyxia)
 #           OPENCODE_ONYXIA_URL           base URL holding opencode-onyxia.tar.gz(.sha256): overrides repo/version
 #           OPENCODE_ONYXIA_SKIP_OPENCODE=1  do not install opencode itself

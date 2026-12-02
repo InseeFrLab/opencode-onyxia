@@ -119,6 +119,7 @@ Manual install from a clone:
 | `qwen3-8-27b` | default model — agent `plan` (variant `#plan`, **thinking mode on**) and agents `build`/`python-ds`/`r-ds`/`mlops` (variant `#build`, thinking off, faster) |
 | `gemma4-26b-moe` | session titles (`agents.title`) + agent `reviewer` (variant `#review`, diverse point of view) |
 | `qwen3-vl` | agent `dataviz-vision` (variant `#vision`) — reading charts, diagrams, screenshots |
+| `inkling2-mini` | optional main model: `./install.sh --model inkling2-mini` (or `--ask-model`) puts it in place of `qwen3-8-27b` everywhere above (same `#build` / `#plan` variants). It always reasons — the thinking switch has no effect on it |
 
 ### Sampling and thinking mode (model variants)
 The gateway serves `qwen3-8-27b` with thinking **on** by default. The config does not rely
