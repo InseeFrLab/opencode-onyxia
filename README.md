@@ -93,9 +93,9 @@ Manual install from a clone:
    ```bash
    curl -s "$OPENAI_BASE_URL/chat/completions" \
      -H "Authorization: Bearer $OPENAI_API_KEY" -H "Content-Type: application/json" \
-     -d '{"model":"inkling2-mini","messages":[{"role":"user","content":"ping"}],"max_tokens":5}'
+     -d '{"model":"qwen3-8-27b","messages":[{"role":"user","content":"ping"}],"max_tokens":5}'
    ```
-   The model ids (`inkling2-mini`, `gemma4-26b-moe`, `qwen3-vl`) are
+   The model ids (`qwen3-8-27b`, `gemma4-26b-moe`, `qwen3-vl`) are
    confirmed and already present in the config.
 5. **Launch**: `opencode` then `/models` to confirm the models are listed.
 
@@ -116,22 +116,29 @@ Manual install from a clone:
 ## Model allocation
 | Model | Role in the config |
 |---|---|
-| `inkling2-mini` | default model — agent `plan` (variant `#plan`) and agents `build`/`python-ds`/`r-ds`/`mlops` (variant `#build`) |
+| `qwen3-8-27b` | default model — agent `plan` (variant `#plan`, **thinking mode on**) and agents `build`/`python-ds`/`r-ds`/`mlops` (variant `#build`, thinking off, faster) |
 | `gemma4-26b-moe` | session titles (`agents.title`) + agent `reviewer` (variant `#review`, diverse point of view) |
 | `qwen3-vl` | agent `dataviz-vision` (variant `#vision`) — reading charts, diagrams, screenshots |
+| `inkling2-mini` | optional main model: `./install.sh --model inkling2-mini` (or `--ask-model`) puts it in place of `qwen3-8-27b` everywhere above (same `#build` / `#plan` variants). It always reasons — the thinking switch has no effect on it |
 
 ### Sampling and thinking mode (model variants)
-`inkling2-mini` **always reasons** (the trace comes back in `reasoning_content`): probed on the gateway,
-`chat_template_kwargs.enable_thinking` and `reasoning_effort` have no effect. Variants therefore only tune
-the temperature: `#build` (0.2) and `#plan` (0.6).
+The gateway serves `qwen3-8-27b` with thinking **on** by default. The config does not rely
+on that: `chat_template_kwargs.enable_thinking` is pinned to `false` on the model entry, and the
+`plan` agent turns it back on.
 
 > **OpenCode v2 change:** an agent's `request.body` (v1: `temperature`, `top_p`, `options`) is
 > accepted but **never sent to the model**. Sampling and provider options therefore live in
 > model **variants** (`providers.onyxia.models.<model>.variants`), and an agent selects one with
-> `provider/model#variant`, e.g. `"model": "onyxia/inkling2-mini#plan"`. Add your own variant:
+> `provider/model#variant`, e.g. `"model": "onyxia/qwen3-8-27b#plan"`.
+
+To get a reasoning trace on another agent, point it at the `#plan` variant, or pick the `#think` variant of
+`onyxia/qwen3-8-27b` for a session (same settings, usable on any agent): thinking on with the sampling Qwen
+recommends for it — `temperature` 0.6, `top_p` 0.95, `top_k` 20, `min_p` 0 (Qwen3 loops on repetitions when it
+reasons under near-greedy decoding). Or add your own variant:
 ```jsonc
 "variants": [
-  { "id": "deep", "body": { "temperature": 0.6, "top_p": 0.95 } }
+  { "id": "deep", "body": { "temperature": 0.6, "top_p": 0.95,
+                            "chat_template_kwargs": { "enable_thinking": true } } }
 ]
 ```
 
@@ -246,7 +253,7 @@ lift this repo's hard denies. `update` is read from the global config only.
 // opencode.jsonc
 {
   "agents": {
-    "build": { "model": "onyxia/inkling2-mini#plan" },   // higher-temperature variant for this project (see above)
+    "build": { "model": "onyxia/qwen3-8-27b#think" },   // thinking mode for this project (variants: see above)
     "python-ds": { "steps": 25 },                       // the shipped prompt, permissions and model are kept
     "reviewer": { "disabled": true }                    // remove a shipped agent
   },

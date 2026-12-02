@@ -8,6 +8,7 @@ loads the bare config in a private opencode service (isolated HOME/port, via the
 is skipped when `opencode` is not installed. Exit code 1 on any failure.
 """
 
+import http.server
 import importlib.util
 import json
 import re
@@ -16,11 +17,13 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+import threading
 import time
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 CUSTOM_AGENTS = {"python-ds", "r-ds", "mlops", "reviewer", "dataviz-vision"}
+MAIN_MODEL_AGENTS = {"build", "plan", "python-ds", "r-ds", "mlops"}  # agents that follow `install.sh --model`
 
 
 def load_jsonc(text: str) -> dict:
@@ -48,11 +51,47 @@ def load_jsonc(text: str) -> dict:
     return json.loads(re.sub(r",(\s*[}\]])", r"\1", "".join(out)))
 
 
-def install(src: Path, dest: Path, home: Path, *args: str) -> subprocess.CompletedProcess:
+def install(
+    src: Path, dest: Path, home: Path, *args: str, extra_env: dict | None = None
+) -> subprocess.CompletedProcess:
+    # no OPENAI_* (no gateway call) and no terminal on stdin (--ask-model must never block) unless a case asks for it
     env = {"PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(home), "OPENCODE_CONFIG_DIR": str(dest)}
+    env.update(extra_env or {})
     return subprocess.run(
-        ["bash", str(src / "install.sh"), *args], env=env, capture_output=True, text=True, check=False, timeout=120
+        ["bash", str(src / "install.sh"), *args],
+        env=env,
+        stdin=subprocess.DEVNULL,
+        capture_output=True,
+        text=True,
+        check=False,
+        timeout=120,
     )
+
+
+class GatewayStub:
+    """A local stand-in for `$OPENAI_BASE_URL/models`, serving a fixed list of model ids."""
+
+    def __init__(self, ids: list[str]) -> None:
+        body = json.dumps({"data": [{"id": i, "name": i} for i in ids]}).encode()
+
+        class Handler(http.server.BaseHTTPRequestHandler):
+            def do_GET(self) -> None:
+                ok = self.path.rstrip("/").endswith("/models")
+                self.send_response(200 if ok else 404)
+                self.send_header("Content-Type", "application/json")
+                self.end_headers()
+                if ok:
+                    self.wfile.write(body)
+
+            def log_message(self, *args) -> None:
+                pass
+
+        self.server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), Handler)
+        threading.Thread(target=self.server.serve_forever, daemon=True).start()
+        self.env = {"OPENAI_BASE_URL": f"http://127.0.0.1:{self.server.server_port}/api", "OPENAI_API_KEY": "sk-test"}
+
+    def close(self) -> None:
+        self.server.shutdown()
 
 
 def tree(path: Path) -> list[str]:
@@ -183,6 +222,118 @@ def main() -> int:
             str(tree(dest)),
         )
 
+        # 5b. --model / --ask-model: choose the main model ---------------------------------------------------
+        default_id = full_cfg["model"].split("/", 1)[1]
+        alt = "inkling2-mini"
+
+        def main_models(cfg: dict) -> dict:
+            return {
+                "model": cfg["model"],
+                **{a: cfg["agents"][a]["model"] for a in MAIN_MODEL_AGENTS & set(cfg["agents"])},
+            }
+
+        dest, home = work / "model-full" / "cfg", work / "model-full" / "home"
+        home.mkdir(parents=True)
+        r = install(REPO, dest, home, "--model", alt)
+        cfg = load_jsonc((dest / "opencode.jsonc").read_text()) if r.returncode == 0 else {"model": "", "agents": {}}
+        want = {k: v.replace(f"onyxia/{default_id}", f"onyxia/{alt}") for k, v in main_models(full_cfg).items()}
+        check(
+            f"--model {alt}: default model and build/plan/python-ds/r-ds/mlops switch, variants kept",
+            r.returncode == 0 and main_models(cfg) == want and len(want) == len(MAIN_MODEL_AGENTS) + 1,
+            f"rc={r.returncode} {main_models(cfg) if cfg['agents'] else r.stderr[-200:]}",
+        )
+        others = {a: v for a, v in full_cfg["agents"].items() if a not in MAIN_MODEL_AGENTS}
+        check(
+            f"--model {alt}: title / reviewer / dataviz-vision models unchanged, providers unchanged",
+            {a: cfg["agents"].get(a, {}).get("model") for a in others} == {a: v.get("model") for a, v in others.items()}
+            and cfg.get("providers") == full_cfg["providers"],
+        )
+        check(
+            "--model without OPENAI_* warns that the gateway was not checked", "could not check" in r.stderr, r.stderr
+        )
+
+        dest, home = work / "model-bare" / "cfg", work / "model-bare" / "home"
+        home.mkdir(parents=True)
+        r = install(REPO, dest, home, "--bare", f"--model={alt}")
+        cfg = load_jsonc((dest / "opencode.jsonc").read_text()) if r.returncode == 0 else {}
+        check(
+            f"--bare --model={alt}: the bare default model is {alt}, title unchanged",
+            cfg.get("model") == f"onyxia/{alt}" and cfg.get("agents", {}).get("title") == full_cfg["agents"]["title"],
+            f"rc={r.returncode} {cfg.get('model')}",
+        )
+
+        for bad_id, why in (
+            ("qwen3-vl", "declared without build/plan variants"),
+            ("nope", "not declared"),
+            ("a/b", "invalid id"),
+        ):
+            dest, home = work / f"model-bad-{why[:3]}" / "cfg", work / f"model-bad-{why[:3]}" / "home"
+            home.mkdir(parents=True)
+            r = install(REPO, dest, home, "--model", bad_id)
+            check(
+                f"--model {bad_id} ({why}): exit 2, nothing written",
+                r.returncode == 2 and not dest.exists(),
+                f"rc={r.returncode} {tree(dest)}",
+            )
+        dest, home = work / "model-both" / "cfg", work / "model-both" / "home"
+        home.mkdir(parents=True)
+        r = install(REPO, dest, home, "--model", alt, "--ask-model")
+        check("--model with --ask-model: exit 2", r.returncode == 2 and not dest.exists(), f"rc={r.returncode}")
+
+        stub = GatewayStub([default_id, "gemma4-26b-moe"])
+        try:
+            dest, home = work / "model-gw-missing" / "cfg", work / "model-gw-missing" / "home"
+            home.mkdir(parents=True)
+            r = install(REPO, dest, home, "--model", alt, extra_env=stub.env)
+            check(
+                "--model of a model the gateway does not serve: exit 2, nothing written, says so",
+                r.returncode == 2 and not dest.exists() and "not served by the gateway" in r.stderr,
+                f"rc={r.returncode} {r.stderr[-200:]}",
+            )
+            stub_ok = GatewayStub([default_id, alt])
+            try:
+                dest, home = work / "model-gw-ok" / "cfg", work / "model-gw-ok" / "home"
+                home.mkdir(parents=True)
+                r = install(REPO, dest, home, "--bare", "--model", alt, extra_env=stub_ok.env)
+                check(
+                    "--model of a model the gateway serves: installed, no warning",
+                    r.returncode == 0
+                    and "could not check" not in r.stderr
+                    and load_jsonc((dest / "opencode.jsonc").read_text()).get("model") == f"onyxia/{alt}",
+                    f"rc={r.returncode} {r.stderr[-200:]}",
+                )
+            finally:
+                stub_ok.close()
+        finally:
+            stub.close()
+        dest, home = work / "model-gw-down" / "cfg", work / "model-gw-down" / "home"
+        home.mkdir(parents=True)
+        r = install(
+            REPO,
+            dest,
+            home,
+            "--bare",
+            "--model",
+            alt,
+            extra_env={"OPENAI_BASE_URL": "http://127.0.0.1:9/api", "OPENAI_API_KEY": "sk-test"},
+        )
+        check(
+            "--model with an unreachable gateway: installed with a warning",
+            r.returncode == 0 and "unreachable" in r.stderr,
+            f"rc={r.returncode} {r.stderr[-200:]}",
+        )
+
+        dest, home = work / "model-ask" / "cfg", work / "model-ask" / "home"
+        home.mkdir(parents=True)
+        r = install(REPO, dest, home, "--bare", "--ask-model")
+        check(
+            "--ask-model without a terminal: default model kept, warning printed",
+            r.returncode == 0
+            and "needs a terminal" in r.stderr
+            and load_jsonc((dest / "opencode.jsonc").read_text()).get("model") == full_cfg["model"],
+            f"rc={r.returncode} {r.stderr[-200:]}",
+        )
+
         # 6. release tarball: only the MANIFEST paths, installs like the repo ---------------------------------
         dist = work / "dist"
         r = subprocess.run(
@@ -291,6 +442,13 @@ def main() -> int:
             tree(dest) == ["opencode.jsonc"],
             str(tree(dest)),
         )
+        dest = work / "init-model" / "cfg"
+        r = init(dist, work / "init-model" / "home", dest, "--bare", "--model", alt)
+        check(
+            "init script passes --model <id> to install.sh",
+            dest.exists() and load_jsonc((dest / "opencode.jsonc").read_text()).get("model") == f"onyxia/{alt}",
+            (r.stdout + r.stderr)[-200:],
+        )
         bad = work / "bad"
         shutil.copytree(dist, bad)
         (bad / "opencode-onyxia.tar.gz.sha256").write_text(f"{'0' * 64}  opencode-onyxia.tar.gz\n")
@@ -331,7 +489,7 @@ def main() -> int:
                     if models == want_models or time.monotonic() > deadline:
                         break
                     time.sleep(0.5)
-                check("the 3 onyxia models are available", models == want_models, str(sorted(models)))
+                check(f"the {len(want_models)} onyxia models are available", models == want_models, str(sorted(models)))
                 agents = {a["id"]: a for a in sb.get_data("/api/agent")}
                 check(
                     "none of the shipped custom agents exist",
@@ -346,7 +504,7 @@ def main() -> int:
                 )
                 default = sb.get_data("/api/model/default")
                 flat = json.dumps(default)
-                check("the default model is onyxia/inkling2-mini", "inkling2-mini" in flat and "onyxia" in flat, flat[:200])
+                check("the default model is onyxia/qwen3-8-27b", "qwen3-8-27b" in flat and "onyxia" in flat, flat[:200])
             finally:
                 sb.stop()
     finally:
