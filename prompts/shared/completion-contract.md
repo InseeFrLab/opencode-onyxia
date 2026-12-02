@@ -70,6 +70,8 @@ doing anything else.**
 
 1. Re-read the acceptance list.
 2. Re-run every check cleanly, in one go. Paste the output.
+   Then commit what is not committed yet (AGENTS.md "Git workflow": topic
+   branch, atomic conventional message, model as co-author). Do not push.
 3. Delegate to `@reviewer`, passing **only**: the path to the acceptance file,
    and `git diff --stat`. Do not summarise your own work to it. Do not tell it
    what you believe passes — it is grading you, and it re-derives the list from
