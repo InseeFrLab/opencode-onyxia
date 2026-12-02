@@ -50,11 +50,21 @@ What we DO commit: `pyproject.toml` + `uv.lock`, `renv.lock`,
   fix: fix the train/test split seed
   docs: complete the README (running the pipeline)
   ```
+- Prefixes: `feat:` (new capability), `fix:` (bug), `docs:`, `refactor:` (no
+  behaviour change), `test:`, `chore:` (tooling, dependencies).
 - Commit often; never commit a state that breaks the main pipeline.
+- A commit written by an agent ends with the model as co-author:
+  ```
+  Co-Authored-By: qwen3-8-27b (opencode) <noreply@opencode.ai>
+  ```
 
 ## Branches and review
 - `main` stays stable/protected; one **short-lived branch per topic**
   (`feat/lecture-s3`, `fix/seed`), merged quickly via merge/pull request.
+- An agent creates the topic branch itself before its first commit when the
+  repository is on `main`/`master`. Pushing and rewriting history (`rebase`,
+  `commit --amend`, `reset --hard`, `filter-repo`, force-push) are always
+  confirmed by the user first.
 - Before merging: review the diff (delegate to `@reviewer`), check
   that no data/output file slipped into the diff (`git status`).
 

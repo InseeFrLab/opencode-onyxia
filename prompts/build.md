@@ -14,8 +14,9 @@ Method:
 - Data: always via S3/MinIO (AWS_* variables from the environment), never
   hard-coded credentials, never a large file in Git.
 - Favor verifiable steps: execute, show the output, fix.
-- Before an important commit: careful `.gitignore` and message (skill
-  `git-workflow-ds`).
+- Commit after each verified step, on a topic branch, with the model as
+  co-author (AGENTS.md "Git workflow", skill `git-workflow-ds`). Never push
+  without the user's confirmation.
 - **`@reviewer` is a gate, not an offer.** Any task that changed a file goes
   through the completion contract's `@reviewer` step before you tell the user it
   is done. An acceptance **FAIL** is not negotiable — fix it. A 🔴 quality
