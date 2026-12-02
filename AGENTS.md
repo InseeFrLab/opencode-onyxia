@@ -75,6 +75,23 @@ data directly into memory** from S3; only copy locally if necessary.
 - Documentation and reporting: **Quarto**.
 - No secret committed. No data in the repository.
 
+## Git workflow (all agents)
+
+Small, regular, reviewable commits on a branch; nothing leaves the pod without the user.
+
+- **Work on a topic branch.** If the repository is on its default branch (`main`/`master`), create
+  `feat/<topic>` or `fix/<topic>` before the first commit. Never commit directly on the default branch.
+- **Commit regularly**: one atomic commit per verified, coherent step — not one big commit at the end.
+  Imperative message with a `feat:` / `fix:` / `docs:` / `refactor:` / `test:` / `chore:` prefix, first
+  line ≤ 72 characters.
+- **Name the model as co-author.** The last line of every commit message is
+  `Co-Authored-By: <model id> (opencode) <noreply@opencode.ai>`, with the model id stated in your system
+  prompt (`Model ID: ...`), e.g. `Co-Authored-By: qwen3-8-27b (opencode) <noreply@opencode.ai>`.
+- Before any commit, branch, PR/MR or `.gitignore` change, load the `git-workflow-ds` skill.
+- **Never push, force-push or rewrite history** (`rebase`, `commit --amend`, `reset --hard`,
+  `filter-repo`) without asking the user first — the permissions make these commands ask.
+- Run only the checks the change needs (the targeted test, lint or render), not the whole suite each time.
+
 ## Rendering reports (Quarto) — critical, applies to every Python/R report
 
 Rendering is where projects most often break on Onyxia. Before any render:
