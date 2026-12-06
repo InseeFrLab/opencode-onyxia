@@ -56,6 +56,15 @@ body:after {
   background: white;
 }
 
+.trio > div img {
+  width: 100%;
+  margin: 0.3em 0;
+  border-radius: 8px;
+  box-shadow: 0 2px 8px rgba(34, 37, 47, 0.25);
+}
+
+.trio > div p { margin: 0.2em 0; }
+
 .trio .exec { border: 3px solid #3559FC; }
 .trio .data { border: 3px solid #BDCDFF; background: #F6F7F9; }
 .trio .code { border: 3px solid #9AA6BE; background: #F6F7F9; }

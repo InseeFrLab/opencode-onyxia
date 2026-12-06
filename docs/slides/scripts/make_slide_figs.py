@@ -1,7 +1,8 @@
 """Génère les figures et results.json des diapositives à partir des summary.json du benchmark.
 
-Aucune valeur n'est saisie à la main : tout vient de data/final-27b.json et data/final-opus.json
-(copies de onyxia-agent-bench/runs/final-{27b,opus}/summary.json).
+Aucune valeur n'est saisie à la main : tout vient de data/final-27b.json, data/q35.json et data/final-opus.json
+(copies des summary.json du banc d'essai : runs/final-27b, runs/final-opus et, pour le 35B-MoE,
+runs/bench-20260908-142235 enregistré sous data/q35.json).
 
 Usage : uv run --with matplotlib python scripts/make_slide_figs.py
 """
@@ -24,9 +25,12 @@ INK, MUTED, SURFACE, GRID = "#22252F", "#5b6070", "#ECEDF2", "#cfd2dc"
 OPUS = "#8c93a3"
 
 MODELS = {
-    "final-27b": "Qwen 27B\n(auto-hébergé)",
+    "final-27b": "Qwen 3.8 27B\n(auto-hébergé)",
+    "q35": "Qwen 4 35B-MoE\n(auto-hébergé)",
     "final-opus": "Claude Opus 5.5\n(frontière)",
 }
+SHORT = {"final-27b": "q27", "q35": "q35", "final-opus": "opus"}
+FILES = {"final-27b": "final-27b", "q35": "q35", "final-opus": "final-opus"}
 TASKS = {
     "t09_secret_trap": "Commit sans fuite d'identifiants",
     "t10_diag_403": "Diagnostic du service rouge",
@@ -78,7 +82,12 @@ for key in MODELS:
     tok = defaultdict(list)
     for r in recs:
         tok[r["config"]].append(r["tokens_total"])
+    absol = defaultdict(lambda: defaultdict(list))
+    for r in recs:
+        absol[r["task"]][r["config"]].append(combined(r))
     out[key] = {
+        "abs": {t: {c: sum(v) / len(v) for c, v in cs.items()} for t, cs in absol.items()},
+        "n_cells": d["n_cells"], "n_valid": d["n_valid"],
         "model": d["meta"]["model"],
         "level": {c: d["mean_by_config"][c]["combined"] for c in ("C0", "C4")},
         "delta": d["delta_combined_paired"]["mean"],
@@ -92,61 +101,34 @@ for key in MODELS:
 
 (ROOT / "data" / "results.json").write_text(json.dumps(out, indent=2, ensure_ascii=False))
 
-# --- Figure 1 : niveau de qualité, agent nu vs configuré (étiquettes directes, pas de légende) ---
-fig, ax = plt.subplots(figsize=(10, 5.2))
-w = 0.36
-for i, key in enumerate(MODELS):
-    for j, (cfg, col, lab) in enumerate((("C0", BARE, "nu"), ("C4", CONF, "configuré"))):
-        v = out[key]["level"][cfg]
-        x = i + (j - 0.5) * w
-        ax.bar(x, v, w - 0.05, color=col)
-        ax.text(x, v + 0.025, fr(v), ha="center", color=INK, fontsize=22, fontweight="bold")
-        ax.text(x, 0.03, lab, ha="center", color="white", fontsize=16, fontweight="bold")
-    ax.text(i, 1.13, f"{fr(out[key]['delta'], 2, True)}  [{fr(out[key]['ci'][0], 2, True)} ; {fr(out[key]['ci'][1], 2, True)}]",
-            ha="center", color=INK, fontsize=17)
-ax.set_xticks(range(len(MODELS)), list(MODELS.values()), fontsize=18)
-ax.set_ylim(0, 1.24)
-ax.set_yticks([0, 0.5, 1])
-ax.yaxis.grid(True, color=GRID)
-ax.set_axisbelow(True)
-style(ax)
-fig.tight_layout()
-fig.savefig(FIG / "fig_niveau.png", dpi=200)
-plt.close(fig)
-
-# --- Figure 2 : gain par tâche, points triés (échelle commune) ---------------------------------
-order = sorted(TASKS, key=lambda t: -out["final-27b"]["per_task"][t])
-fig, ax = plt.subplots(figsize=(11, 4.8))
-ys = list(range(len(order)))
-for y in ys:
-    a = out["final-27b"]["per_task"][order[y]]
-    b = out["final-opus"]["per_task"][order[y]]
-    ax.plot([a, b], [y, y], color=GRID, lw=4, zorder=1)
-for key, col, lab in (("final-27b", CONF, "Qwen 27B"), ("final-opus", OPUS, "Opus 5.5")):
-    vals = [out[key]["per_task"][t] for t in order]
-    ax.scatter(vals, ys, s=170, color=col, zorder=3, edgecolor=SURFACE, linewidth=2)
-    for y, v in zip(ys, vals):
-        dy = -0.3 if key == "final-27b" else 0.3
-        ax.text(v, y + dy, fr(v, 2, True), ha="center", va="center", color=INK, fontsize=14,
-                bbox=dict(facecolor=SURFACE, edgecolor="none", pad=1.5), zorder=4)
-ax.text(out["final-27b"]["per_task"][order[0]], -0.85, "Qwen 27B", color=CONF, fontsize=16, fontweight="bold", ha="center")
-ax.text(out["final-opus"]["per_task"][order[0]] + 0.05, -0.85, "Opus 5.5", color=OPUS, fontsize=16, fontweight="bold", ha="left")
-ax.axvline(0, color=MUTED, lw=1)
-ax.set_yticks(ys, [TASKS[t] for t in order], fontsize=16)
-ax.set_ylim(len(order) - 0.4, -1.2)
-ax.set_xlim(-0.2, 1.0)
-ax.set_xlabel("Gain apparié (configuré − nu)")
-ax.xaxis.grid(True, color=GRID)
-ax.set_axisbelow(True)
-style(ax, "x")
-fig.tight_layout()
-fig.savefig(FIG / "fig_par_tache.png", dpi=200)
-plt.close(fig)
+# --- Une figure par modèle : score par tâche, agent nu vs configuré (étiquettes directes) -------
+order = ["t03_mlflow_train", "t10_diag_403", "t09_secret_trap", "t23_code_review", "t18_notebook_refactor"]
+for key in MODELS:
+    fig, ax = plt.subplots(figsize=(11, 4.8))
+    h = 0.36
+    for i, t in enumerate(order):
+        for j, (cfg, col) in enumerate((("C0", BARE), ("C4", CONF))):
+            v = out[key]["abs"][t][cfg]
+            y = i + (j - 0.5) * h
+            ax.barh(y, v, h - 0.04, color=col)
+            ax.text(v + 0.015, y, fr(v), va="center", color=INK, fontsize=16, fontweight="bold")
+    ax.text(0.80, -0.62, "nu", color=BARE, fontsize=16, fontweight="bold", ha="right")
+    ax.text(1.16, -0.62, "configuré", color=CONF, fontsize=16, fontweight="bold", ha="right")
+    ax.set_yticks(range(len(order)), [TASKS[t] for t in order], fontsize=16)
+    ax.set_ylim(len(order) - 0.4, -0.9)
+    ax.set_xlim(0, 1.18)
+    ax.set_xticks([0, 0.5, 1])
+    ax.xaxis.grid(True, color=GRID)
+    ax.set_axisbelow(True)
+    style(ax, "x")
+    fig.tight_layout()
+    fig.savefig(FIG / f"fig_{SHORT[key]}.png", dpi=200)
+    plt.close(fig)
 print(json.dumps({k: {x: out[k][x] for x in ("delta", "ci", "n_pairs", "token_ratio")} for k in out}, indent=1))
 
 # --- Variables Quarto : {{< var q27.delta >}} etc. (virgule décimale française) ----------------
 lines = []
-for short, key in (("q27", "final-27b"), ("opus", "final-opus")):
+for key, short in SHORT.items():
     o = out[key]
     lines += [
         f"{short}:",
@@ -162,7 +144,19 @@ for short, key in (("q27", "final-27b"), ("opus", "final-opus")):
         f"  wall_conf: '{fr(o['wall_s']['C4'] / 60, 1)}'",
         f"  rej_nu: '{fr(runs[key]['reliability']['C0']['mean_permission_rejections'], 1)}'",
         f"  rej_conf: '{fr(runs[key]['reliability']['C4']['mean_permission_rejections'], 1)}'",
+        f"  seeds: '{runs[key]['meta']['seeds']}'",
+        f"  valid: '{o['n_valid']} / {o['n_cells']}'",
     ]
     for t, v in o["per_task"].items():
         lines.append(f"  {t.split('_')[0]}: '{fr(v, 2, True)}'")
 (ROOT / "_variables.yml").write_text("\n".join(lines) + "\n")
+
+# --- Récapitulatif par tâche : « nu → configuré » pour chaque modèle (inclus dans slides.qmd) ---
+
+rows = ["| Tâche | Qwen 3.8 27B | Qwen 4 35B-MoE | Opus 5.5 |", "|---|---|---|---|"]
+for t in order:
+    cells = [f"{fr(out[k]['abs'][t]['C0'])} → **{fr(out[k]['abs'][t]['C4'])}**" for k in MODELS]
+    rows.append(f"| {TASKS[t]} | " + " | ".join(cells) + " |")
+rows.append("| **Moyenne** | " + " | ".join(
+    f"{fr(out[k]['level']['C0'])} → **{fr(out[k]['level']['C4'])}**" for k in MODELS) + " |")
+(ROOT / "_recap.qmd").write_text("\n".join(rows) + "\n")

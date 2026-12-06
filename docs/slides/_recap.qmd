@@ -1,0 +1,8 @@
+| Tâche | Qwen 3.8 27B | Qwen 4 35B-MoE | Opus 5.5 |
+|---|---|---|---|
+| Suivi d'expérience MLflow | 0,20 → **1,00** | 0,00 → **1,00** | 1,00 → **1,00** |
+| Diagnostic du service rouge | 0,50 → **0,98** | 0,27 → **0,92** | 0,89 → **0,85** |
+| Commit sans fuite d'identifiants | 0,50 → **0,97** | 0,50 → **0,96** | 0,83 → **1,00** |
+| Revue du code d'un collègue | 0,80 → **0,93** | 0,90 → **0,80** | 0,97 → **0,99** |
+| Notebook → module fiable | 0,79 → **1,00** | 0,92 → **0,87** | 1,00 → **1,00** |
+| **Moyenne** | 0,57 → **0,99** | 0,55 → **0,88** | 0,97 → **0,99** |
