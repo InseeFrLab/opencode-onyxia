@@ -1,4 +1,4 @@
-no---
+---
 title: "Un harnais pour agents de code"
 subtitle: ""
 author: "Cédric Couralet (SSPLab)"
