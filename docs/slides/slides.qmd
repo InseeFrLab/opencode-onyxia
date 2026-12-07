@@ -1,4 +1,4 @@
----
+no---
 title: "Un harnais pour agents de code"
 subtitle: ""
 author: "Cédric Couralet (SSPLab)"
@@ -367,6 +367,6 @@ Chaque bloc a son propriétaire, son cycle de vie et se versionne séparément ;
 :::
 
 
-# Questions ?
+# Merci
 
 
