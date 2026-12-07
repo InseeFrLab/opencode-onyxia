@@ -16,7 +16,7 @@
   //    -> OpenCode calls {baseURL}/chat/completions
   //
   //  The "models" KEYS below are confirmed (curl .../api/models):
-  //  gemma4-26b-moe, qwen3-8-27b, qwen3-6-35b-moe, qwen3-vl, qwen3-cursor,
+  //  gemma4-26b-moe, qwen3-8-27b, inkling2-mini, qwen3-6-35b-moe, qwen3-vl, qwen3-cursor,
   //  qwen3-embedding-8b, qwen-36. The gateway does not publish
   //  context/output limits; see the note in INSTALL.md if generation truncates.
   //
@@ -83,6 +83,27 @@
               }
             }
           ],
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        // Optional alternative to qwen3-8-27b: `./install.sh --model inkling2-mini` points the default model and
+        // the build/plan/python-ds/r-ds/mlops agents at it (it defines the same `build` / `plan` variants).
+        "inkling2-mini": {
+          "name": "Inkling2 mini — code & reasoning",
+          "capabilities": { "tools": true },
+          // Probed on the gateway: tool calls work, and the model ALWAYS reasons
+          // (`reasoning_content`); enable_thinking / reasoning_effort are ignored.
+          // Variants therefore only tune the temperature.
+          "variants": [
+            {
+              "id": "build",
+              "body": { "temperature": 0.2 }
+            },
+            {
+              "id": "plan",
+              "body": { "temperature": 0.6 }
+            }
+          ],
+          // A 200k-token prompt was accepted; 131k kept as a safe, tested budget.
           "limit": { "context": 131072, "output": 32768 }
         },
         "gemma4-26b-moe": {
@@ -628,6 +649,26 @@
         { "action": "shell", "resource": "aws s3 ls*", "effect": "allow" },
         { "action": "shell", "resource": "aws -* s3 ls*", "effect": "allow" },
         { "action": "shell", "resource": "mc ls*", "effect": "allow" },
+        // harmless output / test / metadata commands models chain between inspections (`echo "---" && ls`).
+        // ⚠ Redirections are invisible to these rules (the scanner drops them), so `echo x > f` or
+        // `cat a > b` are allowed: the shell side of plan's read-only mode is best-effort, not a guarantee.
+        { "action": "shell", "resource": "echo *", "effect": "allow" },
+        { "action": "shell", "resource": "printf *", "effect": "allow" },
+        { "action": "shell", "resource": "true", "effect": "allow" },
+        { "action": "shell", "resource": "false", "effect": "allow" },
+        { "action": "shell", "resource": "test *", "effect": "allow" },
+        { "action": "shell", "resource": "[ *", "effect": "allow" },
+        { "action": "shell", "resource": "basename *", "effect": "allow" },
+        { "action": "shell", "resource": "dirname *", "effect": "allow" },
+        { "action": "shell", "resource": "realpath *", "effect": "allow" },
+        { "action": "shell", "resource": "readlink *", "effect": "allow" },
+        { "action": "shell", "resource": "stat *", "effect": "allow" },
+        { "action": "shell", "resource": "file *", "effect": "allow" },
+        { "action": "shell", "resource": "du *", "effect": "allow" },
+        { "action": "shell", "resource": "df*", "effect": "allow" },
+        { "action": "shell", "resource": "uname*", "effect": "allow" },
+        { "action": "shell", "resource": "whoami", "effect": "allow" },
+        { "action": "shell", "resource": "id", "effect": "allow" },
         { "action": "shell", "resource": "find * -delete*", "effect": "ask" },
         { "action": "shell", "resource": "find * -exec*", "effect": "ask" },
         { "action": "shell", "resource": "* *.env", "effect": "ask" },
@@ -702,6 +743,23 @@
         { "action": "shell", "resource": "pwd", "effect": "allow" },
         { "action": "shell", "resource": "which *", "effect": "allow" },
         { "action": "shell", "resource": "date", "effect": "allow" },
+        { "action": "shell", "resource": "echo *", "effect": "allow" },
+        { "action": "shell", "resource": "printf *", "effect": "allow" },
+        { "action": "shell", "resource": "true", "effect": "allow" },
+        { "action": "shell", "resource": "false", "effect": "allow" },
+        { "action": "shell", "resource": "test *", "effect": "allow" },
+        { "action": "shell", "resource": "[ *", "effect": "allow" },
+        { "action": "shell", "resource": "basename *", "effect": "allow" },
+        { "action": "shell", "resource": "dirname *", "effect": "allow" },
+        { "action": "shell", "resource": "realpath *", "effect": "allow" },
+        { "action": "shell", "resource": "readlink *", "effect": "allow" },
+        { "action": "shell", "resource": "stat *", "effect": "allow" },
+        { "action": "shell", "resource": "file *", "effect": "allow" },
+        { "action": "shell", "resource": "du *", "effect": "allow" },
+        { "action": "shell", "resource": "df*", "effect": "allow" },
+        { "action": "shell", "resource": "uname*", "effect": "allow" },
+        { "action": "shell", "resource": "whoami", "effect": "allow" },
+        { "action": "shell", "resource": "id", "effect": "allow" },
         { "action": "shell", "resource": "git status", "effect": "allow" },
         { "action": "shell", "resource": "git status*", "effect": "allow" },
         { "action": "shell", "resource": "git diff*", "effect": "allow" },

@@ -61,7 +61,7 @@ Onyxia runs a *personal initialization script* at the start of every service. In
 | Field | Value |
 |---|---|
 | Initialization script | `https://raw.githubusercontent.com/inseefrlab/opencode-onyxia/main/onyxia-init.sh` |
-| Arguments | e.g. `--version v1.0.0` (default: latest release), `--bare` (models only), `--claude` |
+| Arguments | e.g. `--version v1.0.0` (default: latest release), `--bare` (models only), `--claude`, `--model inkling2-mini` |
 
 At start-up, `onyxia-init.sh`:
 1. installs opencode v2 with the official installer, unless a v2 `opencode` is already on `PATH`;
@@ -109,6 +109,21 @@ Optional — also expose the skills to **Claude Code**:
 ./install.sh --claude      # additionally copies the skills to ~/.claude/skills/
 ```
 
+#### Main model: `--model <id>` / `--ask-model`
+
+The default model and the `build` / `plan` / `python-ds` / `r-ds` / `mlops` agents use `qwen3-8-27b`. To use
+another declared model instead (today: `inkling2-mini`):
+
+```bash
+./install.sh --model inkling2-mini          # also with --bare, or as Onyxia init-script arguments
+./install.sh --ask-model                     # menu (needs a terminal; keeps the default otherwise)
+```
+
+The model must be declared in `opencode.jsonc` with a `build` and a `plan` variant, otherwise the script stops
+(exit 2) and lists the eligible ones. When `OPENAI_BASE_URL` / `OPENAI_API_KEY` are set it also checks the gateway
+serves it (`/models`), and only warns when it cannot ask. The title, `reviewer` and `dataviz-vision` models are not
+changed. Re-running `install.sh` without the flag goes back to the default.
+
 #### Models only: `./install.sh --bare`
 
 If you only want the SSP Cloud LLM gateway models in your own opencode setup:
@@ -120,7 +135,7 @@ If you only want the SSP Cloud LLM gateway models in your own opencode setup:
 It writes a single, small `~/.config/opencode/opencode.jsonc` (about 130 lines, generated from the full
 config so the two never drift) with:
 
-- the `onyxia` provider and its 3 models (context/output limits, thinking settings and the
+- the `onyxia` provider and its 4 models (context/output limits, thinking settings and the
   `#think` / `#build` / `#plan` / `#review` / `#vision` sampling variants),
 - the default model (`onyxia/qwen3-8-27b`) and the small model used for session titles.
 
