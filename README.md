@@ -29,24 +29,25 @@ opencode-onyxia/
 │   ├── build.md  plan.md  python-ds.md  r-ds.md  mlops.md  reviewer.md  dataviz-vision.md
 └── .opencode/
     ├── commands/                  # slash commands (/new-project, /check-secrets, /diagnose)
-    └── skills/                    # know-how loaded on demand (1 folder = 1 skill)
-        ├── onyxia-storage-s3/     # S3/MinIO access (+ references/, scripts/check_s3.sh)
-        ├── eda-duckdb/            # exploratory analysis over S3 (+ scripts/profile_parquet.py,
-        │                          #   references/: friendly SQL, safe/bounded queries, S3 explore, convert)
-        ├── duckdb-docs/           # DuckDB syntax lookup: local catalog + official docs search (scripts/search_docs.py)
-        ├── data-validation/       # data quality checks (pandera, pointblank, duckdb)
-        ├── insee-public-data/     # French public data (Insee, data.gouv.fr, COG)
-        ├── mlflow-tracking/       # experiment tracking, run comparison, registry (classic ML)
+    ├── skills/                    # know-how loaded on demand (1 folder = 1 skill, 14 by default)
+    │   ├── onyxia-storage-s3/     # S3/MinIO access (+ references/, scripts/check_s3.sh)
+    │   ├── duckdb/                # EDA over S3 + DuckDB syntax lookup (+ scripts/profile_parquet.py,
+    │   │                          #   scripts/search_docs.py, references/: friendly SQL, safe queries, S3 explore, convert)
+    │   ├── data-validation/       # data quality checks (pandera, pointblank, duckdb)
+    │   ├── insee-public-data/     # French public data (MCPortal, Melodi, data.gouv.fr, COG)
+    │   ├── mlflow-tracking/       # experiment tracking, run comparison, registry (classic ML)
+    │   ├── argo-mlops/            # industrialization (+ references/, assets/workflow-template.yaml)
+    │   ├── onyxia-diagnostics/    # runbook: red service, 403, OOM, failed workflow
+    │   ├── python-datascience/    # Python standards (uv, ruff, pytest, polars…)
+    │   ├── r-datascience/         # R standards (renv, targets, testthat, utilitR)
+    │   ├── quarto-publication/    # reports & publishing (+ references/, assets/)
+    │   ├── vault-secrets-onyxia/  # secrets via Vault
+    │   ├── git-workflow-ds/       # DS Git workflow (+ scripts/setup-nbstripout.sh)
+    │   ├── onyxia-security-audit/ # secrets & reproducibility audit
+    │   └── geodata/               # GeoParquet, communes/IRIS, CRS, choropleths (+ references/)
+    └── skills-optional/           # opt-in pack, installed with `./install.sh --with-genai`
         ├── mlflow-docs/ mlflow-trace-instrumentation/ mlflow-trace-retrieval/
-        │   mlflow-trace-analysis/ mlflow-evaluation/   # LLM-app tracing & evaluation (adapted from mlflow/skills)
-        ├── argo-mlops/            # industrialization (+ references/, assets/workflow-template.yaml)
-        ├── onyxia-diagnostics/    # runbook: red service, 403, OOM, failed workflow
-        ├── python-datascience/    # Python standards (uv, ruff, pytest, polars…)
-        ├── r-datascience/         # R standards (renv, targets, testthat, utilitR)
-        ├── onyxia-reproducibility/# the four pillars of reproducibility
-        ├── quarto-publication/    # reports & publishing (+ references/, assets/)
-        ├── vault-secrets-onyxia/  # secrets via Vault
-        └── git-workflow-ds/       # DS Git workflow (+ scripts/setup-nbstripout.sh)
+        └── mlflow-trace-analysis/ mlflow-evaluation/   # LLM-app tracing & evaluation (adapted from mlflow/skills)
 ```
 
 ## Installation (summary — detailed guide in `INSTALL.md`)
@@ -116,8 +117,8 @@ Manual install from a clone:
 ## Model allocation
 | Model | Role in the config |
 |---|---|
-| `qwen3-8-27b` | default model — agent `plan` (variant `#plan`, **thinking mode on**) and agents `build`/`python-ds`/`r-ds`/`mlops` (variant `#build`, thinking off, faster) |
-| `gemma4-26b-moe` | session titles (`agents.title`) + agent `reviewer` (variant `#review`, diverse point of view) |
+| `general` (DeepSeek 4.1 Flash) | default model — agent `plan` (variant `#plan`, **thinking mode on**) and agents `build`/`python-ds`/`r-ds`/`mlops` (variant `#build`, thinking off, faster); session titles (`agents.title`) |
+| `review` (Qwen4 35B MoE) | agent `reviewer` (variant `#review`, diverse point of view) |
 | `qwen3-vl` | agent `dataviz-vision` (variant `#vision`) — reading charts, diagrams, screenshots |
 
 ### Sampling and thinking mode (model variants)
@@ -157,8 +158,10 @@ Official guide: <https://opencode.ai/docs/migrate-v1/>.
 Some skills are adapted from official upstream projects — **DuckDB** ([duckdb/duckdb-skills](https://github.com/duckdb/duckdb-skills),
 MIT) and **MLflow** ([mlflow/skills](https://github.com/mlflow/skills), Apache-2.0) — and corrected for Onyxia
 (MinIO credentials, DuckDB 1.5 vs 2.0, models kept on the platform gateway). `THIRD_PARTY.md` lists what was taken,
-what changed and the pinned revisions. The MLflow GenAI skills (`mlflow-trace-*`, `mlflow-evaluation`) need an
-**MLflow >= 3 server**: they check `MLFLOW_TRACKING_URI`'s version first and stop if it is older or unreachable.
+what changed and the pinned revisions. The MLflow GenAI skills (`mlflow-trace-*`, `mlflow-evaluation`,
+`mlflow-docs`) live in `.opencode/skills-optional/` and are installed only with `./install.sh --with-genai`;
+they need an **MLflow >= 3 server**: they check `MLFLOW_TRACKING_URI`'s version first and stop if it is older or
+unreachable.
 
 ## Bundled MCP servers (disabled by default)
 Two `remote` servers are pre-declared in `opencode.jsonc` with

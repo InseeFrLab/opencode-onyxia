@@ -53,4 +53,4 @@ Prefer these idioms: shorter, fewer places to make a mistake, and what DuckDB us
 ## Look things up locally before guessing
 Function signatures and settings are in DuckDB's own catalog, offline and always matching the installed version:
 `FROM duckdb_functions() WHERE function_name = 'arg_max'` (columns `parameters`, `description`, `examples`),
-`FROM duckdb_settings() WHERE name ILIKE '%memory%'`. For anything else, use the `duckdb-docs` skill.
+`FROM duckdb_settings() WHERE name ILIKE '%memory%'`. For anything else, use the `duckdb` skill (section 7).

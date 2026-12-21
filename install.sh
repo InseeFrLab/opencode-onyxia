@@ -9,6 +9,8 @@
 # Custom target:    OPENCODE_CONFIG_DIR=/path ./install.sh
 # Claude Code too:  ./install.sh --claude   (also copies skills to ~/.claude/skills
 #                                            so Claude Code picks them up; not with --bare)
+# GenAI MLflow pack: ./install.sh --with-genai  (also installs the 5 opt-in MLflow GenAI skills:
+#                                            tracing, evaluation, docs; not with --bare)
 set -euo pipefail
 
 SRC="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -16,15 +18,21 @@ DEST="${OPENCODE_CONFIG_DIR:-$HOME/.config/opencode}"
 
 BARE=false
 WITH_CLAUDE=false
+WITH_GENAI=false
 for arg in "$@"; do
   case "$arg" in
     --bare) BARE=true ;;
     --claude) WITH_CLAUDE=true ;;
-    *) echo "Unknown option: $arg" >&2; echo "Usage: ./install.sh [--bare] [--claude]" >&2; exit 2 ;;
+    --with-genai) WITH_GENAI=true ;;
+    *) echo "Unknown option: $arg" >&2; echo "Usage: ./install.sh [--bare] [--claude] [--with-genai]" >&2; exit 2 ;;
   esac
 done
 if [ "$BARE" = true ] && [ "$WITH_CLAUDE" = true ]; then
   echo "--bare and --claude cannot be combined: --bare installs no skills for Claude Code to pick up." >&2
+  exit 2
+fi
+if [ "$BARE" = true ] && [ "$WITH_GENAI" = true ]; then
+  echo "--bare and --with-genai cannot be combined: --bare installs no skills." >&2
   exit 2
 fi
 
@@ -133,6 +141,12 @@ else
     cp -rf "$SRC/.opencode/commands/." "$DEST/commands/"
   fi
 
+  # Optional: the MLflow GenAI pack (tracing, evaluation, docs) — opt-in, not installed by default
+  if [ "$WITH_GENAI" = true ]; then
+    echo "→ Also installing the MLflow GenAI skills (opt-in pack)"
+    cp -rf "$SRC/.opencode/skills-optional/." "$DEST/skills/"
+  fi
+
   # Bundled skill scripts must stay executable
   find "$DEST/skills" -type f \( -name "*.sh" -o -name "*.py" \) -path "*/scripts/*" \
     -exec chmod +x {} + 2>/dev/null || true
@@ -143,6 +157,9 @@ else
     echo "→ Also installing skills for Claude Code into: $CLAUDE_SKILLS"
     mkdir -p "$CLAUDE_SKILLS"
     cp -rf "$SRC/.opencode/skills/." "$CLAUDE_SKILLS/"
+    if [ "$WITH_GENAI" = true ]; then
+      cp -rf "$SRC/.opencode/skills-optional/." "$CLAUDE_SKILLS/"
+    fi
     find "$CLAUDE_SKILLS" -type f \( -name "*.sh" -o -name "*.py" \) -path "*/scripts/*" \
       -exec chmod +x {} + 2>/dev/null || true
     echo "  Tip: Claude Code reads project context from CLAUDE.md — consider copying"

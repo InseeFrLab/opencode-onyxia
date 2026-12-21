@@ -76,7 +76,11 @@ is not a passing test.
 1. **Security**: no hardcoded secrets, no sensitive data in Git, Vault used
    correctly (skill `vault-secrets-onyxia`).
 2. **Reproducibility**: parameterised paths, lockfiles present
-   (`uv.lock` / `renv.lock`), environment documented.
+   (`uv.lock` / `renv.lock`), environment documented. Flag the classic
+   anti-patterns: a monolithic notebook intended for production (extract the
+   logic to `src/`/`R/`), absolute local paths, data in the repository,
+   hard-coded credentials, an unpinned environment ("it works on my machine"),
+   unscripted manual steps between training and deployment.
 3. **Quality**: naming, DRY, error handling, readable structure — with `ruff` or
    `lintr` output as evidence, not opinion.
 4. **Best practices**: S3 read in memory, Parquet over CSV, duckdb for large

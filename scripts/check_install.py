@@ -89,6 +89,38 @@ def main() -> int:
             str(have),
         )
 
+        # 1b. the MLflow GenAI pack is opt-in: 14 default skills, 19 with --with-genai -------------------------
+        default_skills = sorted(p.name for p in (REPO / ".opencode" / "skills").iterdir() if p.is_dir())
+        genai_skills = sorted(p.name for p in (REPO / ".opencode" / "skills-optional").iterdir() if p.is_dir())
+        check(
+            "14 default skills and 5 opt-in GenAI skills",
+            len(default_skills) == 14 and len(genai_skills) == 5,
+            f"{len(default_skills)} default, {len(genai_skills)} optional",
+        )
+        installed = sorted(p.name for p in (dest / "skills").iterdir() if p.is_dir())
+        check(
+            "full install ships the 14 default skills, none of the GenAI pack",
+            installed == default_skills,
+            str(sorted(set(installed) ^ set(default_skills))),
+        )
+        dest_g, home_g = work / "genai" / "cfg", work / "genai" / "home"
+        home_g.mkdir(parents=True)
+        r = install(REPO, dest_g, home_g, "--with-genai")
+        installed_g = sorted(p.name for p in (dest_g / "skills").iterdir() if p.is_dir())
+        check(
+            "--with-genai installs the 19 skills (14 + 5)",
+            r.returncode == 0 and installed_g == sorted(default_skills + genai_skills),
+            str(sorted(set(installed_g) ^ set(default_skills + genai_skills))),
+        )
+        dest_bg, home_bg = work / "bare-genai" / "cfg", work / "bare-genai" / "home"
+        home_bg.mkdir(parents=True)
+        r = install(REPO, dest_bg, home_bg, "--bare", "--with-genai")
+        check(
+            "--bare --with-genai exits 2 and writes nothing",
+            r.returncode == 2 and not dest_bg.exists(),
+            f"rc={r.returncode} {tree(dest_bg)}",
+        )
+
         # 2. bare install: only the models ---------------------------------------------------------------------
         dest, home = work / "bare" / "cfg", work / "bare" / "home"
         home.mkdir(parents=True)
@@ -340,13 +372,13 @@ def main() -> int:
                 )
                 title = (agents.get("title") or {}).get("model") or {}
                 check(
-                    "the title agent uses the small model",
-                    (title.get("providerID"), title.get("id")) == ("onyxia", "gemma4-26b-moe"),
+                    "the title agent uses the configured title model",
+                    (title.get("providerID"), title.get("id")) == ("onyxia", "general"),
                     str(title),
                 )
                 default = sb.get_data("/api/model/default")
                 flat = json.dumps(default)
-                check("the default model is onyxia/qwen3-8-27b", "qwen3-8-27b" in flat and "onyxia" in flat, flat[:200])
+                check("the default model is onyxia/general", "general" in flat and "onyxia" in flat, flat[:200])
             finally:
                 sb.stop()
     finally:

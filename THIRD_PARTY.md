@@ -1,6 +1,6 @@
 # Third-party content
 
-Some skills and references in `.opencode/skills/` are adapted from two upstream open-source projects. Upstream
+Some skills and references in `.opencode/skills/` and `.opencode/skills-optional/` are adapted from two upstream open-source projects. Upstream
 licenses are kept in [`licenses/`](licenses/); the exact revisions are pinned in [`UPSTREAM.lock`](UPSTREAM.lock).
 Everything else in this repository is under the repository [LICENSE](LICENSE) (MIT).
 
@@ -13,11 +13,11 @@ Everything else in this repository is under the repository [LICENSE](LICENSE) (M
 
 | Upstream skill | Adapted into | Main changes |
 |---|---|---|
-| `query` | `eda-duckdb/references/friendly-sql.md`, `eda-duckdb/references/safe-query.md` | Friendly-SQL cheat sheet (fixed: dot-chaining on bare string literals does not parse on DuckDB 1.5); result-size guard tied to the 200-line tool-output cap; sandboxed mode extended to S3 (persistent secrets must be disabled before locking) |
-| `s3-explore`, `read-file` | `eda-duckdb/references/s3-explore.md` | Onyxia/MinIO credentials (upstream `PROVIDER credential_chain` alone fails on MinIO and shadows the platform secret); fixed the Parquet row count (`parquet_metadata` is one row per column chunk) |
-| `convert-file` | `eda-duckdb/references/convert.md` | Parquet-first, S3 output, `diffusion/` warning |
+| `query` | `duckdb/references/friendly-sql.md`, `duckdb/references/safe-query.md` | Friendly-SQL cheat sheet (fixed: dot-chaining on bare string literals does not parse on DuckDB 1.5); result-size guard tied to the 200-line tool-output cap; sandboxed mode extended to S3 (persistent secrets must be disabled before locking) |
+| `s3-explore`, `read-file` | `duckdb/references/s3-explore.md` | Onyxia/MinIO credentials (upstream `PROVIDER credential_chain` alone fails on MinIO and shadows the platform secret); fixed the Parquet row count (`parquet_metadata` is one row per column chunk) |
+| `convert-file` | `duckdb/references/convert.md` | Parquet-first, S3 output, `diffusion/` warning |
 | `spatial` (references) | `geodata/references/duckdb-spatial.md` | French CRS (Lambert-93), scoped anonymous Overture secret with empty keys (the MinIO env keys otherwise leak to AWS), `aws` CLI endpoint override, current Overture places schema (`taxonomy`/`basic_category`, not `categories`) |
-| `duckdb-docs` | `duckdb-docs/SKILL.md`, `duckdb-docs/scripts/search_docs.py` | Reimplemented as a script run with a recent DuckDB through `uv` (the hosted index cannot be opened by the preinstalled 1.5 CLI); BM25 query rewritten for DuckDB 2.x; local-catalog tier added |
+| `duckdb-docs` | `duckdb/SKILL.md` (§7), `duckdb/scripts/search_docs.py` | Reimplemented as a script run with a recent DuckDB through `uv` (the hosted index cannot be opened by the preinstalled 1.5 CLI); BM25 query rewritten for DuckDB 2.x; local-catalog tier added |
 | `install-duckdb`, `attach-db`, `read-memories` | not adopted | DuckDB is preinstalled; `attach-db` stores secrets in a state file; `read-memories` reads Claude Code logs |
 
 ## 2. mlflow/skills — Apache-2.0
@@ -31,11 +31,11 @@ Everything else in this repository is under the repository [LICENSE](LICENSE) (M
 
 | Vendored skill | Upstream path | Changes |
 |---|---|---|
-| `mlflow-docs` | `mlflow-docs/` | Rewritten for opencode's `webfetch` tool; offline behaviour; version note |
-| `mlflow-trace-instrumentation` | `mlflow-trace-instrumentation/` | Removed Databricks/Unity Catalog and TypeScript content; Onyxia prerequisites (MLflow >= 3 server check, self-hosted gateway, `mlflow.openai.autolog()`) |
-| `mlflow-trace-retrieval` | `mlflow-trace-retrieval/` | Removed Databricks/Unity Catalog steps; prerequisites |
-| `mlflow-trace-analysis` | `mlflow-trace-analysis/` | Removed Databricks specifics and the Codex `agents/openai.yaml`; references to skills not vendored replaced |
-| `mlflow-evaluation` | `mlflow-evaluation/` | Removed Databricks/Unity Catalog/online-monitoring content; judges restricted to the self-hosted gateway (no external providers); references to skills not vendored replaced |
+| `mlflow-docs` (in `skills-optional/`) | `mlflow-docs/` | Rewritten for opencode's `webfetch` tool; offline behaviour; version note |
+| `mlflow-trace-instrumentation` (in `skills-optional/`) | `mlflow-trace-instrumentation/` | Removed Databricks/Unity Catalog and TypeScript content; Onyxia prerequisites (MLflow >= 3 server check, self-hosted gateway, `mlflow.openai.autolog()`) |
+| `mlflow-trace-retrieval` (in `skills-optional/`) | `mlflow-trace-retrieval/` | Removed Databricks/Unity Catalog steps; prerequisites |
+| `mlflow-trace-analysis` (in `skills-optional/`) | `mlflow-trace-analysis/` | Removed Databricks specifics and the Codex `agents/openai.yaml`; references to skills not vendored replaced |
+| `mlflow-evaluation` (in `skills-optional/`) | `mlflow-evaluation/` | Removed Databricks/Unity Catalog/online-monitoring content; judges restricted to the self-hosted gateway (no external providers); references to skills not vendored replaced |
 
 Not adopted: `mlflow-agent` (dispatcher that forbids doing the work itself), `mlflow-onboarding`,
 `mlflow-sagemaker`, `mlflow-trace-metrics`, `mlflow-agent-improvement`, and the Claude Code `hooks/`.

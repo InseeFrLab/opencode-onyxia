@@ -49,4 +49,5 @@ Recommended stack:
 |---|---|
 | Full `Workflow` YAML, `withItems` hyperparameter grid, `argo` CLI commands, `CronWorkflow` (scheduled ETL), packaging details | [references/workflows.md](references/workflows.md) |
 | Serving the model (Deployment + Ingress), GitOps with ArgoCD, monitoring and iteration | [references/argocd.md](references/argocd.md) |
+| Reproducible image (Dockerfile from the Insee images), the four pillars, parameterization | [references/dockerfile.md](references/dockerfile.md) |
 | Ready-to-adapt starter Workflow (parameterized training job, S3 artifact output) | [assets/workflow-template.yaml](assets/workflow-template.yaml) |

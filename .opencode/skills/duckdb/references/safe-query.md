@@ -62,4 +62,4 @@ If you skip `SET allow_persistent_secrets=false`, the lock makes DuckDB fail whi
 ## 3. Pitfalls
 - A sandbox limits *where* DuckDB can read/write, not how much it computes: still apply section 1.
 - Heredoc with a quoted delimiter (`<<'SQL'`) for multi-line SQL: no shell expansion, no quoting accidents.
-- Never put credentials in the SQL text: use `getenv()` (see `eda-duckdb` section 1); never write them to a file.
+- Never put credentials in the SQL text: use `getenv()` (see `duckdb` section 1); never write them to a file.

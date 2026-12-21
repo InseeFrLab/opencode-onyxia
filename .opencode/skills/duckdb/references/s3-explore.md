@@ -15,7 +15,7 @@ SELECT name FROM which_secret('s3://<bucket>/<path>', 's3');   -- which secret s
 ```
 
 - A 403 after days = expired/rotated token → see `onyxia-storage-s3` (`scripts/check_s3.sh`), then create a fresh
-  temporary secret from the environment (`eda-duckdb` section 1).
+  temporary secret from the environment (`duckdb` section 1).
 - **Do not** create an S3 secret with `PROVIDER credential_chain` alone, nor an unscoped `PROVIDER config`/region
   secret (upstream's examples): it ignores `AWS_S3_ENDPOINT`/path-style or targets AWS and **shadows the working
   platform secret** (`403 ... in region 'us-west-2'`). `credential_chain` is fine **with**
@@ -80,4 +80,4 @@ Spatial files → `geodata`; notebooks (`.ipynb`) are JSON: `read_json_auto` the
 
 ## 5. Then
 Analytical questions → `friendly-sql.md` and `safe-query.md` (bound the output first). Profiling →
-`eda-duckdb` sections 2-3 or `scripts/profile_parquet.py`. Conversions → `convert.md`.
+`duckdb` sections 2-3 or `scripts/profile_parquet.py`. Conversions → `convert.md`.
