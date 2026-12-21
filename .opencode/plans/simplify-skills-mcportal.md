@@ -60,14 +60,23 @@
 - [x] 2. `python3 -I scripts/check_permissions.py` → 271/271 cases match, grep -c mcportal = 5
       cmd:  python3 -I scripts/check_permissions.py | tail -n 15 ; grep -c mcportal scripts/check_permissions.py
       out:  271/271 cases match (EXIT=0) / 5
-- [ ] 5. `python3 -I scripts/vendor_mlflow_skills.py && git status --porcelain .opencode/skills-optional` → empty
-- [ ] 6. description word count → max ≤ 35, sum ≤ 600
-- [ ] 7. grep for "21 skills|21 *skills*|21 savoirs|onyxia-reproducibility|duckdb-docs" → no match
+- [x] 5. `python3 -I scripts/vendor_mlflow_skills.py && git status --porcelain .opencode/skills-optional` → empty
+      cmd:  python3 -I scripts/vendor_mlflow_skills.py ; git status --porcelain .opencode/skills-optional
+      out:  adapted: mlflow-docs, mlflow-trace-instrumentation, mlflow-trace-retrieval, mlflow-trace-analysis, mlflow-evaluation / (empty)
+- [x] 6. description word count → max ≤ 35, sum ≤ 600
+      cmd:  python3 - (re.search ^description: over .opencode/skills/*/SKILL.md)
+      out:  max 33 sum 384
+- [x] 7. grep for "21 skills|21 *skills*|21 savoirs|onyxia-reproducibility|duckdb-docs" → no match
+      cmd:  grep -rn "21 skills\|21 \*skills\*\|21 savoirs\|onyxia-reproducibility\|duckdb-docs" README.md INSTALL.md AGENTS.md docs/slides/*.qmd
+      out:  (no output, exit 1)
 
 ## state
-step:  step 3 done (MCP rules = ask-all, option B); commit, then steps 4-6
+step:  all 7 acceptance items verified; ready for @reviewer
 files: opencode.jsonc, install.sh, MANIFEST, scripts/check_install.py, scripts/vendor_mlflow_skills.py,
        scripts/check_permissions.py, THIRD_PARTY.md, README.md, INSTALL.md, AGENTS.md,
        prompts/reviewer.md, .opencode/skills/duckdb/, .opencode/skills/argo-mlops/references/dockerfile.md,
-       .opencode/skills-optional/, .opencode/plans/simplify-skills-mcportal.md
-next:   commit step 3, then step 4 (reword insee-public-data + geodata, trim AGENTS.md, shorten /check-secrets)
+       .opencode/skills-optional/, .opencode/skills/insee-public-data/SKILL.md,
+       .opencode/skills/geodata/SKILL.md, .opencode/commands/check-secrets.md,
+       docs/slides/slides.qmd, docs/slides/scripts/make_harness.py, docs/slides/scripts/make_agent_loop.py,
+       docs/slides/_harnais.qmd, docs/slides/_boucle.qmd, .opencode/plans/simplify-skills-mcportal.md
+next:   commit the plan file, then delegate to @reviewer
