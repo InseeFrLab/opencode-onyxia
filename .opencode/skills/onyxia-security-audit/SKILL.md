@@ -1,6 +1,6 @@
 ---
 name: onyxia-security-audit
-description: Audit a file, a diff or a whole repository for leaked credentials (AWS AKIA keys, Vault hvs. tokens, GitHub ghp_/github_pat_ tokens, hardcoded passwords and API keys, private keys, a token embedded in a git remote URL), for hardcoded S3/MinIO endpoints, buckets and usernames that should be read from the AWS_* environment variables, and for reproducibility gaps (missing uv.lock/renv.lock, missing .gitignore, unseeded randomness). Load before a commit or a push, for the /check-secrets command, or whenever the user asks to check for secrets, credentials or leaks (keywords: secret, credential, fuite, clé d'API, mot de passe, jeton, audit sécurité, avant de commiter, avant de pousser).
+description: Audit a file, diff or repository for leaked credentials, hardcoded S3 endpoints and reproducibility gaps. (keywords: secret, credential, fuite, clé d'API, mot de passe, jeton, audit sécurité, avant de commiter, avant de pousser)
 license: MIT
 ---
 

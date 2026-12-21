@@ -1,6 +1,6 @@
 ---
 name: geodata
-description: Geospatial handling for French statistical work on Onyxia — GeoParquet (geometry + attributes in one file, streamed from S3), commune/IRIS geometries (cartiflette, geo.api.gouv.fr, IGN AdminExpress), CRS choice (Lambert-93 EPSG:2154 for metropolitan France, EPSG:4326 lon/lat, EPSG:3857 only for web tiles), and choropleths with geopandas rendered via Quarto. Load whenever a task involves maps, communes, geometries, shapefiles, spatial joins, or a .geojson/.gpkg/.shp file. (Mots-clés français : carte, communes, géométrie, fond de carte, projection, choroplèthe, jointure spatiale)
+description: Geospatial work on French data: GeoParquet, commune/IRIS geometries, CRS choice, choropleths with geopandas and Quarto. (Mots-clés français : carte, communes, géométrie, fond de carte, projection, choroplèthe, jointure spatiale)
 license: MIT
 ---
 

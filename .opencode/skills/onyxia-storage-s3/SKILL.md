@@ -1,6 +1,6 @@
 ---
 name: onyxia-storage-s3
-description: Read and write data on Onyxia's S3/MinIO object storage (SSP Cloud), in Python (s3fs, polars, duckdb, pyarrow), in R (duckdb, arrow, aws.s3) and via the aws s3 CLI. Load whenever a task reads or writes data, mentions S3, MinIO, a bucket, remote Parquet/CSV files, the diffusion folder, or a 403 error on storage. (Mots-clés français : stockage, compartiment, lire un parquet sur S3, MinIO, dossier diffusion)
+description: Read and write data on Onyxia's S3/MinIO storage in Python, R and the aws s3 CLI. (Mots-clés français : stockage, compartiment, lire un parquet sur S3, MinIO, dossier diffusion)
 license: MIT
 ---
 

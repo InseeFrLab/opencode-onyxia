@@ -1,6 +1,6 @@
 ---
 name: insee-public-data
-description: Find and load French public data — Melodi API (Insee's definitive data catalog), metadata API, s3://donnees-insee/diffusion, data.gouv.fr, pynsee, R insee. Use whenever the user needs external/public data, an Insee dataset, a statistical series, or French administrative reference data. (keywords: données publiques, open data, recensement, communes, code officiel géographique, série, Melodi, métadonnées)
+description: Find and load French public data: MCPortal, Melodi API, s3://donnees-insee/diffusion, data.gouv.fr, pynsee, R insee. (keywords: données publiques, open data, recensement, communes, code officiel géographique, série, Melodi, métadonnées)
 license: MIT
 ---
 

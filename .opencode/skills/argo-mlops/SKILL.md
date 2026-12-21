@@ -1,6 +1,6 @@
 ---
 name: argo-mlops
-description: Industrialize a model on Onyxia with Argo Workflows (parallel training / distributed hyperparameter search on Kubernetes) and ArgoCD (continuous deployment via GitOps). Load this skill to parallelize training runs, package a model, write an Argo Workflow, deploy a prediction API or put a model into production (industrialiser, entraînement parallèle, workflow, déploiement).
+description: Industrialize a model on Onyxia: Argo Workflows (parallel training, hyperparameter search), ArgoCD GitOps deployment, prediction API. (keywords: industrialiser, entraînement parallèle, workflow, déploiement)
 license: MIT
 ---
 

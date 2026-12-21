@@ -1,6 +1,6 @@
 ---
 name: data-validation
-description: Validate data quality with explicit, testable expectations — schema and constraint checks with pandera (Python) or pointblank (R), duckdb assertion queries for large S3 data, and wiring checks into targets/Argo pipelines with a clear fail-vs-warn policy. Use when data needs guarantees before analysis or production, when ingesting a new source, or when a pipeline must refuse bad inputs. (keywords: qualité des données, valider, contrôles, contraintes, schéma, données invalides)
+description: Validate data quality with testable expectations: pandera (Python), pointblank (R), duckdb assertions, checks wired into pipelines. (keywords: qualité des données, valider, contrôles, contraintes, schéma, données invalides)
 license: MIT
 ---
 
