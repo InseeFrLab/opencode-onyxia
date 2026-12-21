@@ -295,6 +295,14 @@ CASES = (
         ("reviewer", "skill", "mlflow-evaluation", "deny"),
         ("reviewer", "skill", "duckdb", "allow"),
         ("dataviz-vision", "skill", "duckdb", "deny"),
+        # --- MCP: mcportal is on-platform and enabled by default; every MCP call asks a human ---------------
+        ("build", "mcp", "mcportal_search_tools", "ask"),
+        ("build", "mcp", "mcportal_call_tool", "ask"),
+        ("build", "mcp", "mcpdiffusion_search_melodi_datasets", "ask"),
+        ("build", "mcp", "geodata_geocode", "ask"),
+        ("build", "opencode_read_mcp_resource", "catalog://servers", "ask"),
+        ("reviewer", "mcp", "mcportal_search_tools", "deny"),
+        ("dataviz-vision", "mcp", "mcportal_search_tools", "deny"),
         # --- agents: plan is read-only except its plan files ---------------------------------------------------
         ("plan", "edit", ".opencode/plans/x.md", "allow"),
         ("plan", "edit", "src/a.py", "deny"),

@@ -302,6 +302,14 @@
     { "action": "subagent", "resource": "*", "effect": "allow" },
     { "action": "subagent", "resource": "general", "effect": "deny" },
 
+    // ---- MCP: mcportal is on-platform (mcportal.lab.sspcloud.fr) and enabled by default ----
+    // Its tools are `mcportal_search_tools`, `mcportal_call_tool`, `mcportal_send_feedback`;
+    // the upstream tools it proxies are exposed as `{server}_{tool}` (mcpdiffusion_*, geodata_*,
+    // sirene_*, dataviz_*, datagouv_*). Every MCP call asks: the evaluator matches `mcp` rules on
+    // the server name, not on the tool name, so a per-tool allow cannot be expressed reliably.
+    { "action": "mcp", "resource": "*", "effect": "ask" },
+    { "action": "opencode_read_mcp_resource", "resource": "*", "effect": "ask" },
+
     // ---- shell: routine work is silent, a SHORT list of dangerous-but-legitimate actions asks ----
     { "action": "shell", "resource": "*", "effect": "allow" },
 
@@ -756,6 +764,9 @@
         { "action": "webfetch", "resource": "*", "effect": "deny" },
         { "action": "websearch", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" },
+        // MCP: the reviewer grades a diff, it does not query external data sources.
+        { "action": "mcp", "resource": "*", "effect": "deny" },
+        { "action": "opencode_read_mcp_resource", "resource": "*", "effect": "deny" },
         // GenAI MLflow skills are about building LLM apps, not reviewing a diff.
         { "action": "skill", "resource": "mlflow-trace-*", "effect": "deny" },
         { "action": "skill", "resource": "mlflow-evaluation", "effect": "deny" },
@@ -846,20 +857,32 @@
         { "action": "shell", "resource": "*", "effect": "deny" },
         { "action": "subagent", "resource": "*", "effect": "deny" },
         { "action": "webfetch", "resource": "*", "effect": "deny" },
+        { "action": "mcp", "resource": "*", "effect": "deny" },
+        { "action": "opencode_read_mcp_resource", "resource": "*", "effect": "deny" },
         // Vision model: it only looks at images, no skills (smaller prompt).
         { "action": "skill", "resource": "*", "effect": "deny" }
       ]
     }
   },
   // =========================================================================
-  //  MCP (optional) — disabled by default.
-  //  Careful: a "local" MCP server executes a command on the pod;
-  //  a "remote" one sends context outside the platform.
-  //  Enable only knowingly (confidentiality of Insee data).
+  //  MCP — mcportal is ON by default (it runs ON the platform: *.lab.sspcloud.fr,
+  //  so context stays inside the SSP Cloud perimeter). It is the SSP Cloud
+  //  gateway to the platform's MCP servers (mcpdiffusion for Melodi/RMES,
+  //  geodata for IGN, sirene, dataviz, datagouv): 3 tools (search_tools,
+  //  call_tool, send_feedback) + catalog:// resources; upstream tools are
+  //  called as `{server}_{tool}` (e.g. mcpdiffusion_search_melodi_datasets).
+  //  excalidraw stays disabled: it is OFF-platform (api.excalidraw.com) and
+  //  needs EXCALIDRAW_API_KEY. A "local" MCP server executes a command on the
+  //  pod; a "remote" one sends context outside the platform — enable only
+  //  knowingly (confidentiality of Insee data).
   //  v2 shape: servers live under `mcp.servers`; `enabled:false` -> `disabled:true`.
   // =========================================================================
   "mcp": {
     "servers": {
+      "mcportal": {
+        "type": "remote",
+        "url": "https://mcportal.lab.sspcloud.fr/mcp"
+      },
       "excalidraw": {
         "type": "remote",
         "url": "https://api.excalidraw.com/api/v1/mcp",
@@ -867,11 +890,6 @@
         "headers": {
           "Authorization": "Bearer {env:EXCALIDRAW_API_KEY}"
         }
-      },
-      "datagouv": {
-        "type": "remote",
-        "url": "https://mcp.data.gouv.fr/mcp",
-        "disabled": true
       }
     }
   }
