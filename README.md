@@ -163,11 +163,16 @@ what changed and the pinned revisions. The MLflow GenAI skills (`mlflow-trace-*`
 they need an **MLflow >= 3 server**: they check `MLFLOW_TRACKING_URI`'s version first and stop if it is older or
 unreachable.
 
-## Bundled MCP servers (disabled by default)
-Two `remote` servers are pre-declared in `opencode.jsonc` with
-`"disabled": true`: **excalidraw** (diagrams, requires `EXCALIDRAW_API_KEY`)
-and **datagouv** (public data from data.gouv.fr). Activation and
-confidentiality precautions: see `INSTALL.md`.
+## Bundled MCP servers
+Two `remote` servers are pre-declared in `opencode.jsonc`:
+
+- **mcportal** (`https://mcportal.lab.sspcloud.fr/mcp`) — **enabled by default**. The SSP Cloud
+  gateway to the platform's MCP servers (`mcpdiffusion`, `geodata`, `sirene`, `dataviz`, `datagouv`).
+  It runs on the platform, so context stays inside the SSP Cloud perimeter. Every MCP call asks for
+  confirmation (the permission rules match on the server name, not the tool name).
+- **excalidraw** (diagrams, requires `EXCALIDRAW_API_KEY`) — `"disabled": true`.
+
+Activation and confidentiality precautions: see `INSTALL.md`.
 
 ## Security / confidentiality
 - OpenCode is not sandboxed: `shell` commands really execute on the pod. Routine data science work
@@ -323,12 +328,13 @@ You clean raw extracts into tidy Parquet. Never edit files under data/.
 
 ### MCP and secrets
 ```jsonc
-// enable the data.gouv.fr MCP server for this project only (the whole object is replaced: repeat type + url)
-{ "mcp": { "servers": { "datagouv": { "type": "remote", "url": "https://mcp.data.gouv.fr/mcp", "disabled": false } } } }
+// add a project-only MCP server (the whole object is replaced: repeat type + url)
+{ "mcp": { "servers": { "my-server": { "type": "remote", "url": "https://example.org/mcp" } } } }
 ```
-`opencode mcp add <name> …` writes the project config (`--global` for every project). A remote MCP sends context off
-the platform: public data only. Keep secrets out of the repository: `{env:NAME}` / `{file:~/.secrets/key}` in the
-config, with the value injected by Vault as an environment variable.
+`mcportal` is already enabled globally; `opencode mcp add <name> …` writes the project config (`--global` for every
+project). A remote MCP outside `*.lab.sspcloud.fr` sends context off the platform: public data only. Keep secrets out
+of the repository: `{env:NAME}` / `{file:~/.secrets/key}` in the config, with the value injected by Vault as an
+environment variable.
 
 ### Limits, trust, and checking what applies
 - A repository's `opencode.jsonc` and `.opencode/` are **code**: they can add MCP servers, commands and agents, so

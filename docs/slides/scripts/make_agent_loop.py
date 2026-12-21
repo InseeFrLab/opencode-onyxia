@@ -167,7 +167,7 @@ def build():
     o.extend([
         row(0, "système", MUTED, "prompt système + AGENTS.md"),
         row(1, "outils", MUTED, "bash · read · skill(nom)"),
-        row(2, "skills", MUTED, "21 noms + descriptions (contenu non chargé)"),
+        row(2, "skills", MUTED, "14 noms + descriptions (contenu non chargé)"),
     ])
 
     # Les étapes (un index de fragment = un clic)

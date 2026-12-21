@@ -165,7 +165,7 @@ Le modèle est **sans état** : il **relit tout le contexte à chaque requête**
 | Brique | Rôle | Dans OpenCode |
 |---|---|---|
 | **Instructions** | consignes permanentes | prompt système, `AGENTS.md` |
-| **Savoir à la demande** | documents chargés si utiles | 21 *skills*, fichiers `references/` |
+| **Savoir à la demande** | documents chargés si utiles | 14 *skills*, fichiers `references/` |
 | **Outils** | ce que l'agent peut appeler | descriptions des outils et des serveurs MCP |
 | **Historique** | échanges du tour courant | messages, raisonnement |
 | **Sorties d'outils** | résultats des commandes | logs, fichiers lus (souvent le plus gros) |
@@ -215,7 +215,7 @@ Configuration de l'IA sur le SSP Cloud : le LLM auto-hébergé est préconfigur�
 
 ::: {.small}
 - `AGENTS.md` : faits et règles d'or
-- 21 skills chargées à la demande
+- 14 skills chargées à la demande
 - 7 agents : 2 principaux, 5 sous-agents
 - 4 commandes : `/diagnose`, `/check-secrets`, `/verify`, `/new-project`
 - garde-fous : permissions, LLM auto-hébergé imposé
@@ -233,10 +233,10 @@ Configuration de l'IA sur le SSP Cloud : le LLM auto-hébergé est préconfigur�
 |---|---|---|
 | **Contexte** | faits et règles de la plateforme (S3, Vault, MLflow, Argo) | `AGENTS.md` |
 | **Agents** (7) | `build`, `plan` ; sous-agents `python-ds`, `r-ds`, `mlops`, `reviewer`, `dataviz-vision` | `prompts/`, `opencode.jsonc` |
-| **Skills** (21) | données (6) · MLOps (7) · bonnes pratiques Python, R, Quarto, Git (5) · plateforme et sécurité (3) | `.opencode/skills/` |
+| **Skills** (14) | données (4) · MLOps (2) · bonnes pratiques Python, R, Quarto, Git (4) · plateforme et sécurité (4) | `.opencode/skills/` |
 | **Commandes** (4) | `/new-project`, `/check-secrets`, `/diagnose`, `/verify` | `.opencode/commands/` |
 | **Garde-fous** | tout ce qui est courant passe, le dangereux demande, le catastrophique est refusé ; seul le LLM auto-hébergé est utilisable | `opencode.jsonc`, `scripts/check_permissions.py` |
-| **MCP** (2) | excalidraw, data.gouv.fr, désactivés par défaut | `opencode.jsonc` |
+| **MCP** (2) | mcportal (activé par défaut, sur la plateforme), excalidraw (désactivé) | `opencode.jsonc` |
 | **Installation** | globale ou au démarrage du service, version figée par release | `install.sh`, `onyxia-init.sh`, `INSTALL.md` |
 :::
 

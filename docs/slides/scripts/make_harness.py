@@ -90,7 +90,7 @@ def icon_chip():
 SATELLITES = [  # (étiquette, légende, icône) dans l'ordre d'apparition, dans le sens horaire depuis le haut
     ("Prompt", "AGENTS.md", icon_prompt),
     ("Outils", "bash, fichiers", icon_tools),
-    ("Skills", "21 savoirs", icon_skills),
+    ("Skills", "14 savoirs", icon_skills),
     ("MCP", "systèmes externes", icon_mcp),
     ("Garde-fous", "permissions", icon_guard),
     ("Sous-agents", "7 rôles", icon_agents),
