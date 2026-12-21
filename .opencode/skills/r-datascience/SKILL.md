@@ -1,6 +1,6 @@
 ---
 name: r-datascience
-description: R data science project standards on Onyxia, aligned with Insee's utilitR documentation — code quality (lintr, styler, functions, package::function notation), project structure (RStudio projects, subfolders, README), pinned environment with renv, targets pipelines, Parquet via arrow/duckdb, S3 access via aws.s3/arrow, tidymodels modeling. Load to create/structure an R project, write an R pipeline, produce clean R code, or whenever the task mentions renv.lock, targets, .Rproj, lintr, styler or tidymodels. (keywords: qualité du code, structure de projet, environnement figé, chaîne de traitement, bonnes pratiques R)
+description: R data science project standards on Onyxia: lintr, styler, renv, targets, arrow/duckdb, tidymodels. (keywords: qualité du code, structure de projet, environnement figé, chaîne de traitement, bonnes pratiques R)
 license: MIT
 ---
 

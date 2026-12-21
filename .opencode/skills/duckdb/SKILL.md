@@ -1,6 +1,6 @@
 ---
 name: duckdb
-description: DuckDB on Onyxia — exploratory analysis of S3/MinIO data without downloading (SUMMARIZE, null rates, cardinalities, duplicates, distributions, temporal coverage, EDA report) and syntax lookup (installed catalog, official docs search). Load on first contact with a dataset, to profile a Parquet/CSV file, or on a DuckDB SQL error. (keywords: explorer, profiler, doublons, distribution, doc duckdb, erreur SQL duckdb)
+description: DuckDB on Onyxia: explore S3/MinIO data without downloading (SUMMARIZE, nulls, duplicates, EDA) and look up syntax. (keywords: explorer, profiler, doublons, distribution, doc duckdb, erreur SQL duckdb)
 license: MIT
 metadata:
   upstream: duckdb/duckdb-skills@44dfbbb

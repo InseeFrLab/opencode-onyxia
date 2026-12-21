@@ -1,6 +1,6 @@
 ---
 name: git-workflow-ds
-description: Git workflow for data science projects at Insee — .gitignore suited to DS (data, environments, outputs, .env), atomic commits and clear messages, short-lived branches and merge/pull requests, notebook handling (nbstripout), absolute no-gos (secrets, data, large binaries) and remediation if a secret was committed. Load to initialize a repository, write a commit message, prepare a PR/MR, clean up a history, or configure a .gitignore. (keywords: dépôt, message de commit, branches, nettoyer un historique, notebooks)
+description: Git workflow for data science at Insee: .gitignore, atomic commits, branches, nbstripout, no secrets or data committed. (keywords: dépôt, message de commit, branches, nettoyer un historique, notebooks)
 license: MIT
 ---
 

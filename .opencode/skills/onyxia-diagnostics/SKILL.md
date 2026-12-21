@@ -1,6 +1,6 @@
 ---
 name: onyxia-diagnostics
-description: Diagnose a misbehaving Onyxia/SSP Cloud service or job — service shown in red, pod CrashLoopBackOff or OOMKilled, S3 returning 403, MLflow unreachable, Argo workflow failed, package/library missing from the image. Ordered runbook using read-only kubectl/argo/aws commands, mapping symptoms to Onyxia-specific causes. Use whenever something on the platform "does not work". (keywords: service en rouge, ne marche plus, diagnostiquer, panne, erreur 403, pod)
+description: Diagnose a misbehaving Onyxia service or job: red service, CrashLoopBackOff, S3 403, MLflow unreachable, failed Argo workflow. (keywords: service en rouge, ne marche plus, diagnostiquer, panne, erreur 403, pod)
 license: MIT
 ---
 

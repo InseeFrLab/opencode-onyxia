@@ -1,6 +1,6 @@
 ---
 name: quarto-publication
-description: Author AND render/publish Quarto documents (.qmd) on Onyxia (Python & R) — HTML/PDF reports, reveal.js presentations, dashboards, websites and books; running `quarto render` in the RIGHT environment (uv/renv), embedding figures and tables, injecting computed values, parameterized documents, publishing to S3 (diffusion/ folder) or GitHub Pages. Load whenever a report, notice, presentation, dashboard or documentation must be produced or turned into a document, or when the task mentions Quarto, .qmd, "render", "quarto render", migrating an .Rmd, or an HTML/PDF render (rapport, publier, présentation, tableau de bord).
+description: Author and render Quarto documents on Onyxia: reports, presentations, dashboards, websites; render in the right environment, publish to S3. (keywords: rapport, publier, présentation, tableau de bord, render, .qmd)
 license: MIT
 ---
 

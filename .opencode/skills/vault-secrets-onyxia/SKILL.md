@@ -1,6 +1,6 @@
 ---
 name: vault-secrets-onyxia
-description: Manage secrets (API keys, passwords, tokens) with Vault on Onyxia/SSP Cloud — "My secrets" tab, vault kv CLI, automatic injection of secrets as environment variables at service creation, reading from Python/R. Load whenever a task involves a secret, an API key, a password, a token, a .env file, or when a credential risks being hard-coded. (keywords: secrets, clé d'API, mot de passe, jeton, coffre-fort)
+description: Manage secrets (API keys, passwords, tokens) with Vault on Onyxia: vault kv CLI, injection as environment variables. (keywords: secrets, clé d'API, mot de passe, jeton, coffre-fort)
 license: MIT
 ---
 

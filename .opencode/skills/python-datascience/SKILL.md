@@ -1,6 +1,6 @@
 ---
 name: python-datascience
-description: Python data science / ML project standards on Onyxia, aligned with "Python pour la data science" (Lino Galiana, ENSAE) — uv environment, ruff quality, pytest tests, pandas/polars data wrangling, performant Parquet reading with pyarrow/duckdb, scikit-learn pipelines, serving via FastAPI. Load to create/structure a Python project, choose libraries, write clean Python ML code, or whenever the task mentions pyproject.toml, uv.lock, a notebook to industrialize, ruff, pytest or scikit-learn. (keywords: manipulation de données, librairies, industrialiser un notebook, mise à disposition, qualité de code)
+description: Python data science project standards on Onyxia: uv, ruff, pytest, polars, scikit-learn, FastAPI. (keywords: manipulation de données, librairies, industrialiser un notebook, mise à disposition, qualité de code)
 license: MIT
 ---
 
