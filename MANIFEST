@@ -9,4 +9,5 @@ THIRD_PARTY.md
 licenses
 prompts
 .opencode/skills
+.opencode/skills-optional
 .opencode/commands

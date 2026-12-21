@@ -148,7 +148,7 @@ Rendering is where projects most often break on Onyxia. Before any render:
 - Data science Docker images: https://github.com/inseefrlab/images-datascience
 
 When a task falls within a tooled domain, **load the corresponding skill**
-(`onyxia-storage-s3`, `mlflow-tracking`, `argo-mlops`, `r-datascience`,
-`python-datascience`, `onyxia-reproducibility`, `quarto-publication`,
-`data-validation`, `geodata`, `vault-secrets-onyxia`, `git-workflow-ds`)
-before producing code.
+(`onyxia-storage-s3`, `duckdb`, `mlflow-tracking`, `argo-mlops`, `r-datascience`,
+`python-datascience`, `quarto-publication`, `data-validation`, `geodata`,
+`vault-secrets-onyxia`, `git-workflow-ds`, `onyxia-diagnostics`,
+`onyxia-security-audit`, `insee-public-data`) before producing code.

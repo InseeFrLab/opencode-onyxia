@@ -18,7 +18,7 @@ mutating command.
 | **403 on S3/MinIO** (any tool) | the 7-day S3 token expired → renew credentials or relaunch the service. Confirm with `scripts/check_s3.sh` from `onyxia-storage-s3`. |
 | **Service red in "My services"** | same token expiry, or the pod is not Running (go to §1) |
 | **MLflow env vars missing** (`MLFLOW_TRACKING_URI` empty) | no MLflow service was running when this service started → start MLflow, then relaunch this service so the variable is injected |
-| **`ModuleNotFoundError` / `there is no package`** | the base image doesn't ship it — install in the session (`uv pip install`, `install.packages`) and pin it in `pyproject.toml`/`renv.lock`; for jobs, bake a custom image (see `onyxia-reproducibility`) |
+| **`ModuleNotFoundError` / `there is no package`** | the base image doesn't ship it — install in the session (`uv pip install`, `install.packages`) and pin it in `pyproject.toml`/`renv.lock`; for jobs, bake a custom image (see `argo-mlops/references/dockerfile.md`) |
 
 ## 1. Is the pod healthy?
 
@@ -33,7 +33,7 @@ Map what you see:
 
 - **OOMKilled** (in `describe`, "Last State: Terminated, Reason: OOMKilled"):
   the service's memory slider was too low for the workload. Short term: sample
-  or process lazily with duckdb (see `eda-duckdb`); otherwise relaunch the
+  or process lazily with duckdb (see `duckdb`); otherwise relaunch the
   service with more memory. Verify actual usage with `kubectl top pod`.
 - **CrashLoopBackOff**: read `kubectl logs <pod> --previous`. Common Onyxia
   cause: a bad init script URL/personal init failing at startup.

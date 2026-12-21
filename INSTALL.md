@@ -109,6 +109,16 @@ Optional — also expose the skills to **Claude Code**:
 ./install.sh --claude      # additionally copies the skills to ~/.claude/skills/
 ```
 
+Optional — the **MLflow GenAI pack** (5 skills: `mlflow-docs`, `mlflow-trace-instrumentation`,
+`mlflow-trace-retrieval`, `mlflow-trace-analysis`, `mlflow-evaluation`). They are not installed by default:
+
+```bash
+./install.sh --with-genai  # 14 default skills + the 5 GenAI skills = 19
+```
+
+They need an **MLflow >= 3 server** (`MLFLOW_TRACKING_URI`); the skills check the version first and stop if it
+is older or unreachable. `--with-genai` cannot be combined with `--bare`.
+
 #### Models only: `./install.sh --bare`
 
 If you only want the SSP Cloud LLM gateway models in your own opencode setup:
@@ -122,7 +132,7 @@ config so the two never drift) with:
 
 - the `onyxia` provider and its 3 models (context/output limits, thinking settings and the
   `#think` / `#build` / `#plan` / `#review` / `#vision` sampling variants),
-- the default model (`onyxia/qwen3-8-27b`) and the small model used for session titles.
+- the default model (`onyxia/general`) and the model used for session titles.
 
 It installs **no** agents, permissions, policies, MCP servers, skills, commands, prompts or `AGENTS.md`, and
 `--claude` cannot be combined with it. Things to know:
@@ -146,6 +156,8 @@ cp  opencode.jsonc AGENTS.md  ~/.config/opencode/
 cp -r prompts/.               ~/.config/opencode/prompts/
 cp -r .opencode/skills/.      ~/.config/opencode/skills/
 cp -r .opencode/commands/.    ~/.config/opencode/commands/
+# optional MLflow GenAI pack:
+# cp -r .opencode/skills-optional/. ~/.config/opencode/skills/
 ```
 
 ### Method C — track the repository with Git (easy updates via `git pull`)
@@ -172,8 +184,8 @@ cd ~/work/any-project
 opencode
 ```
 
-- `/models` -> `qwen3-8-27b`, `gemma4-26b-moe`, `qwen3-vl` under
-  "SSPCloud LLM (self-hosted)".
+- `/models` -> `general` (DeepSeek 4.1 Flash), `review` (Qwen4 35B MoE), `qwen3-vl`
+  under "SSPCloud LLM (self-hosted)".
 - **Tab** -> switch `build` <-> `plan`.
 - `@python-ds`, `@r-ds`, `@mlops`, `@reviewer`, `@dataviz-vision` -> subagents
   (also delegated automatically). Skills load based on context.
@@ -190,27 +202,33 @@ A project adds to or overrides the global config with its own `opencode.jsonc`, 
 commands, instructions, MCP) and caveats are in the README section
 **"Overriding the config for one project"**.
 
-## MCP servers (optional, disabled by default)
+## MCP servers
 
-`opencode.jsonc` pre-declares two `remote` MCP servers with `"disabled": true`:
+`opencode.jsonc` declares two `remote` MCP servers:
 
-- **excalidraw** (`https://api.excalidraw.com/api/v1/mcp`): diagram creation.
-  Requires a key in `EXCALIDRAW_API_KEY`.
-- **datagouv** (`https://mcp.data.gouv.fr/mcp`): search across the public
-  data of data.gouv.fr. No authentication.
+- **mcportal** (`https://mcportal.lab.sspcloud.fr/mcp`) — **enabled by default**. The SSP Cloud
+  gateway to the platform's MCP servers (`mcpdiffusion` for Melodi/RMES, `geodata` for IGN
+  geocoding and admin boundaries, `sirene`, `dataviz`, `datagouv`). It runs **on the platform**
+  (`*.lab.sspcloud.fr`), so context stays inside the SSP Cloud perimeter. It exposes three tools
+  (`search_tools`, `call_tool`, `send_feedback`) and `catalog://` resources; the upstream tools
+  are called as `{server}_{tool}` (e.g. `mcpdiffusion_search_melodi_datasets`). The `insee-public-data`
+  and `geodata` skills route to it first.
+- **excalidraw** (`https://api.excalidraw.com/api/v1/mcp`) — `"disabled": true`. Diagram creation;
+  requires a key in `EXCALIDRAW_API_KEY`.
 
 > **Confidentiality**: a `remote` MCP server **sends context outside the
 > platform** (to the third-party service). Enable only knowingly and only
-> with public / non-sensitive content.
+> with public / non-sensitive content. `mcportal` is on-platform and enabled;
+> `excalidraw` is off-platform and stays disabled.
 
-To enable: rather than editing the global config, prefer a per-project
+To enable `excalidraw` (or add another server) for one project only, prefer a per-project
 override — an `opencode.json` at the root of the repository concerned:
 
 ```json
-{ "mcp": { "servers": { "datagouv": { "type": "remote", "url": "https://mcp.data.gouv.fr/mcp", "disabled": false } } } }
+{ "mcp": { "servers": { "excalidraw": { "type": "remote", "url": "https://api.excalidraw.com/api/v1/mcp", "disabled": false } } } }
 ```
 
-The `insee-public-data` skill documents this pattern and the non-MCP
+The `insee-public-data` skill documents the MCPortal routing and the non-MCP
 alternatives (pynsee, R insee package, Parquet-first ingestion).
 
 ## Maintaining the vendored third-party skills
@@ -220,7 +238,7 @@ pinned in `UPSTREAM.lock`:
 
 ```bash
 python3 -I scripts/vendor_mlflow_skills.py     # downloads the pinned revision, re-applies the Onyxia edits
-git diff .opencode/skills                      # empty unless the pin or the script changed
+git diff .opencode/skills-optional             # empty unless the pin or the script changed
 ```
 
 To update, review the upstream diff, bump the SHA in `UPSTREAM.lock`, re-run the script (it fails loudly if an

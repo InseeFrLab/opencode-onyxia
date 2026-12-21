@@ -291,10 +291,10 @@ CASES = (
         # --- delegation and skills -----------------------------------------------------------------------------
         ("build", "subagent", "python-ds", "allow"),
         ("build", "subagent", "general", "deny"),
-        ("build", "skill", "eda-duckdb", "allow"),
+        ("build", "skill", "duckdb", "allow"),
         ("reviewer", "skill", "mlflow-evaluation", "deny"),
-        ("reviewer", "skill", "eda-duckdb", "allow"),
-        ("dataviz-vision", "skill", "eda-duckdb", "deny"),
+        ("reviewer", "skill", "duckdb", "allow"),
+        ("dataviz-vision", "skill", "duckdb", "deny"),
         # --- agents: plan is read-only except its plan files ---------------------------------------------------
         ("plan", "edit", ".opencode/plans/x.md", "allow"),
         ("plan", "edit", "src/a.py", "deny"),

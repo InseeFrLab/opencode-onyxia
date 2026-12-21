@@ -1,10 +1,13 @@
 ---
-name: eda-duckdb
-description: Exploratory data analysis (EDA) of datasets on S3/MinIO with duckdb, without downloading anything — profiling (SUMMARIZE), null rates, cardinalities, duplicates, distributions, temporal coverage — then a structured EDA report, optionally as a Quarto document. Use on first contact with a dataset, to profile a Parquet/CSV file, or when data is too big for pandas. (keywords: explorer, profiler, premier contact avec des données, valeurs manquantes, doublons, distribution)
+name: duckdb
+description: DuckDB on Onyxia — exploratory analysis of S3/MinIO data without downloading (SUMMARIZE, null rates, cardinalities, duplicates, distributions, temporal coverage, EDA report) and syntax lookup (installed catalog, official docs search). Load on first contact with a dataset, to profile a Parquet/CSV file, or on a DuckDB SQL error. (keywords: explorer, profiler, doublons, distribution, doc duckdb, erreur SQL duckdb)
 license: MIT
+metadata:
+  upstream: duckdb/duckdb-skills@44dfbbb
+  adapted: onyxia
 ---
 
-# Exploratory data analysis with duckdb (over S3)
+# DuckDB on Onyxia: exploratory analysis and syntax lookup
 
 duckdb is available in every Onyxia interactive service and reads Parquet/CSV
 **directly on S3, lazily** (predicate & projection pushdown). Never download a
@@ -96,7 +99,52 @@ row-level plots. In Python, `duckdb.sql("...").pl()` / `.df()` hands the
 - `references/safe-query.md` — bound the output first (size guard) and sandboxed local/S3 queries.
 - `references/s3-explore.md` — list a prefix, Parquet row counts from metadata, preview any format (`read_any`).
 - `references/convert.md` — CSV/Excel/JSON <-> Parquet, partitioned writes, writing to S3.
-- Unsure of a function, option or error message → the `duckdb-docs` skill (never guess syntax).
+
+## 7. Syntax lookup — never guess DuckDB syntax
+
+Two tiers, cheapest first.
+
+### 7.1 The installed DuckDB's own catalog (offline, exact for this version)
+
+The CLI on Onyxia is older than the current docs (check `duckdb --version`; the docs describe DuckDB 2.0),
+so confirm that a feature exists *here* before using it:
+
+```sql
+-- signature, description, examples of a function (many rows = overloads)
+SELECT DISTINCT function_name, function_type, parameters, description, examples
+FROM duckdb_functions() WHERE function_name ILIKE 'arg_max';
+-- settings / extensions / keywords
+SELECT name, description, value FROM duckdb_settings() WHERE name ILIKE '%memory%';
+SELECT extension_name, installed, loaded, description FROM duckdb_extensions();
+SELECT * FROM duckdb_keywords() WHERE keyword_name ILIKE 'qualify';
+```
+
+Error messages usually contain a hint (`Did you mean ...`, `Candidate functions`): read them first.
+
+### 7.2 Official docs + blog search (BM25 full-text index)
+
+```bash
+uv run --no-project --with duckdb python -I scripts/search_docs.py "<keywords or function name>" \
+    [--version 2.0|blog|all] [--limit 6] [--max-chars 1200] [--refresh]
+```
+
+(Path relative to this skill's directory.) It uses a recent DuckDB through `uv` because the hosted index
+cannot be opened by the older preinstalled CLI. Prints the best chunks as `### section — page (version)`, URL,
+text. Default `--version 2.0` = documentation; `blog` = background articles; `all` = both.
+
+- **Search terms**: extract the technical nouns and function names (`"top n per group"` -> `arg_max max_by qualify`);
+  a function name alone works best. Retry with fewer or different words if exit code is 3 (no match).
+- **Cost**: ~6 KB of output for 6 chunks; lower `--limit` / `--max-chars` if you only need a signature.
+- **Network**: needs outbound HTTPS to `duckdb.org` and PyPI (first run downloads the `duckdb` package and the
+  index, cached 2 days in `~/.cache/duckdb-docs/`). Only your search keywords are involved; no project data
+  is sent. Exit code 2 = index unavailable: say so and fall back to tier 1; do not retry in a loop.
+
+### 7.3 Answering
+
+1. Lead with the answer (a working snippet), then cite the doc URL.
+2. If the docs describe a 2.0 feature that tier 1 does not list for the installed version, say so and give
+   the older equivalent instead of a query that will fail.
+3. Test the snippet on a small input before using it in a pipeline (`references/safe-query.md`).
 
 ## Pitfalls
 

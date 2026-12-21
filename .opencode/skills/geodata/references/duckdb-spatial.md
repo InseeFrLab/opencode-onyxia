@@ -128,5 +128,5 @@ ORDER BY dist_m LIMIT 10;
 ```
 
 POI categories and positions are crowd/AI-derived and sometimes wrong (a car park tagged `hospital` came back with
-`confidence` 0.98): never trust `confidence` alone, sanity-check names and positions. Bound every Overture query (bbox + `LIMIT`/aggregation, see `eda-duckdb/references/safe-query.md`): a missing
+`confidence` 0.98): never trust `confidence` alone, sanity-check names and positions. Bound every Overture query (bbox + `LIMIT`/aggregation, see `duckdb/references/safe-query.md`): a missing
 bbox filter scans billions of rows.

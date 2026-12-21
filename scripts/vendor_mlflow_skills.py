@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Vendor + adapt the MLflow skills from mlflow/skills (pinned in UPSTREAM.lock) for Onyxia.
 
-    python3 -I scripts/vendor_mlflow_skills.py [--dest .opencode/skills] [--src DIR] [--sha SHA]
+    python3 -I scripts/vendor_mlflow_skills.py [--dest .opencode/skills-optional] [--src DIR] [--sha SHA]
 
 Without --src the pinned revision is downloaded into a fresh temporary directory (upstream content is treated as
 untrusted data: it is only copied/edited, never executed). Every edit asserts that its target text exists, so a
@@ -21,7 +21,7 @@ from pathlib import Path
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 ap = argparse.ArgumentParser()
-ap.add_argument("--dest", default=str(REPO_ROOT / ".opencode" / "skills"))
+ap.add_argument("--dest", default=str(REPO_ROOT / ".opencode" / "skills-optional"))
 ap.add_argument("--src", help="already downloaded checkout of mlflow/skills (skips the download)")
 ap.add_argument("--sha", help="override the commit pinned in UPSTREAM.lock")
 args = ap.parse_args()
