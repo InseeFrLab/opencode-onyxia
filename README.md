@@ -265,8 +265,8 @@ lift this repo's hard denies. `update` is read from the global config only.
     "reviewer": { "disabled": true }                    // remove a shipped agent
   },
   "providers": { "onyxia": { "models": {                // add a model served by the gateway, then select it
-    "qwen3-6-35b-moe": { "name": "Qwen3.6 35B MoE", "capabilities": { "tools": true },
-                         "limit": { "context": 196608, "input": 196608, "output": 16384 } }
+    "qwen3-8-27b": { "name": "Qwen3 27B MoE", "capabilities": { "tools": true },
+                     "limit": { "context": 196608, "input": 196608, "output": 16384 } }  // probed max_model_len
   } } }
 }
 ```
