@@ -48,8 +48,26 @@
   `mcportal` entry must be valid JSON and not break startup.
 
 ## evidence
+- [x] 1. `ls .opencode/skills | wc -l && ls .opencode/skills-optional | wc -l` → 14 then 5
+      cmd:  ls .opencode/skills | wc -l && ls .opencode/skills-optional | wc -l
+      out:  14 / 5
+- [x] 3. `python3 -I scripts/check_install.py` → 39/39 checks pass (14 default, 19 with --with-genai)
+      cmd:  python3 -I scripts/check_install.py
+      out:  39/39 checks pass
+- [x] 4. `opencode mcp list` → `✓ mcportal connected`, no datagouv
+      cmd:  opencode mcp list
+      out:  ○ excalidraw disabled / ✓ mcportal connected
+- [x] 2. `python3 -I scripts/check_permissions.py` → 271/271 cases match, grep -c mcportal = 5
+      cmd:  python3 -I scripts/check_permissions.py | tail -n 15 ; grep -c mcportal scripts/check_permissions.py
+      out:  271/271 cases match (EXIT=0) / 5
+- [ ] 5. `python3 -I scripts/vendor_mlflow_skills.py && git status --porcelain .opencode/skills-optional` → empty
+- [ ] 6. description word count → max ≤ 35, sum ≤ 600
+- [ ] 7. grep for "21 skills|21 *skills*|21 savoirs|onyxia-reproducibility|duckdb-docs" → no match
 
 ## state
-step:  writing the acceptance file
-files: .opencode/plans/simplify-skills-mcportal.md
-next:   create topic branch, then step 1
+step:  step 3 done (MCP rules = ask-all, option B); commit, then steps 4-6
+files: opencode.jsonc, install.sh, MANIFEST, scripts/check_install.py, scripts/vendor_mlflow_skills.py,
+       scripts/check_permissions.py, THIRD_PARTY.md, README.md, INSTALL.md, AGENTS.md,
+       prompts/reviewer.md, .opencode/skills/duckdb/, .opencode/skills/argo-mlops/references/dockerfile.md,
+       .opencode/skills-optional/, .opencode/plans/simplify-skills-mcportal.md
+next:   commit step 3, then step 4 (reword insee-public-data + geodata, trim AGENTS.md, shorten /check-secrets)
