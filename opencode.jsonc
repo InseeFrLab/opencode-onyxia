@@ -18,8 +18,12 @@
   //  The "models" KEYS below are confirmed (curl .../api/models):
   //  deepseek-4-1-flash, qwen4-35b-moe, gemma4-26b-moe, qwen3-8-27b,
   //  qwen3-6-35b-moe, qwen3-vl, qwen3-cursor, qwen3-embedding-8b, qwen-36.
-  //  The gateway does not publish context/output limits; see the note in
-  //  INSTALL.md if generation truncates.
+  //  The gateway does not publish context/output limits; the `limit` values
+  //  below are the real `max_model_len` of each served model, probed through
+  //  the gateway (vLLM rejects `max_tokens` above it and names the value):
+  //      deepseek-4-1-flash  1 048 576   qwen4-35b-moe  1 048 576
+  //      qwen3-8-27b           196 608   gemma4-26b-moe   131 072
+  //  (kubeai runs vLLM with `--max-model-len=auto`.) See INSTALL.md.
   //
   //  FALLBACK: agents point at the ALIASES `general` and `review` below, not
   //  at raw model IDs. To fail over, repoint ONE `modelID` line:
@@ -27,6 +31,9 @@
   //      review.modelID:  qwen4-35b-moe      -> gemma4-26b-moe
   //  Both fallback targets use the same reasoning_field / thinking-toggle
   //  conventions, so no other change is needed. Config hot-reloads.
+  //  ⚠ The `limit` sits on the ALIAS, so lower it with the failover:
+  //  qwen3-8-27b is 196 608 and gemma4-26b-moe 131 072 — a larger declared
+  //  window makes vLLM reject the request with a 400.
   //
   //  SAMPLING + THINKING MODE (v2 change): the gateway serves qwen3-8-27b with
   //  thinking ON by default (the response carries a "reasoning_content" field).
@@ -102,10 +109,13 @@
               }
             }
           ],
-          "limit": { "context": 131072, "output": 32768 }
+          // deepseek-4-1-flash: max_model_len 1 048 576 (probed). `input` is set
+          // explicitly: OpenCode's window is limit.input capped at limit.context.
+          "limit": { "context": 1000000, "input": 1000000, "output": 32768 }
         },
         "review": {
-          // FALLBACK: change modelID to "gemma4-26b-moe" to fail over (one line).
+          // FALLBACK: change modelID to "gemma4-26b-moe" to fail over (one line;
+          // then lower `limit` to 131072 — gemma4-26b-moe's max_model_len).
           "modelID": "qwen4-35b-moe",
           "name": "Review — Qwen4 35B MoE (primary)",
           "capabilities": { "tools": true },
@@ -116,7 +126,8 @@
               "body": { "temperature": 0 }
             }
           ],
-          "limit": { "context": 131072, "output": 16384 }
+          // qwen4-35b-moe: max_model_len 1 048 576 (probed).
+          "limit": { "context": 1000000, "input": 1000000, "output": 16384 }
         },
         "qwen3-8-27b": {
           "name": "Qwen3 27B MoE — code & reasoning",
@@ -160,7 +171,8 @@
               }
             }
           ],
-          "limit": { "context": 131072, "output": 32768 }
+          // qwen3-8-27b: max_model_len 196 608 (probed).
+          "limit": { "context": 196608, "input": 196608, "output": 32768 }
         },
         "gemma4-26b-moe": {
           "name": "Gemma 4 26B MoE — fast / review",
@@ -172,7 +184,8 @@
               "body": { "temperature": 0 }
             }
           ],
-          "limit": { "context": 131072, "output": 16384 }
+          // gemma4-26b-moe: max_model_len 131 072 (probed).
+          "limit": { "context": 131072, "input": 131072, "output": 16384 }
         },
         "qwen3-vl": {
           "name": "Qwen3 VL — vision (charts, diagrams, screenshots)",
@@ -204,7 +217,7 @@
   // ---- Update policy: notify only (v1 "autoupdate": "notify") ----
   "update": "notify",
   // =========================================================================
-  //  CONTEXT BUDGET — 131k window, data science tool output.
+  //  CONTEXT BUDGET — 1M window on the primary models, data science tool output.
   //  A single duckdb SUMMARIZE, a verbose pytest run or a kubectl logs easily
   //  exceeds the defaults (2000 lines / 50 KB) and burns >10k tokens per call.
   //  Truncated output is NOT lost: OpenCode writes the full text under
@@ -227,13 +240,14 @@
   "compaction": {
     "auto": true,
     // v2 has no `prune` / `tail_turns` (v1 kept the last 4 user turns). Recent
-    // context is retained by token budget instead: ~4 turns of capped tool
-    // output (200 lines / 20 KB each) fits in 16k tokens. Tune if needed.
-    "keep": { "tokens": 16000 },
-    // Token headroom reserved for the compaction summary (~15% of the 131k window).
-    // Integer on purpose: opencode 2.1.2 silently ignores the documented percentage
-    // form ("15%"), checked with `opencode debug config`.
-    "buffer": 20000
+    // context is retained by token budget instead: ~8 turns of capped tool
+    // output (200 lines / 20 KB each) fits in 32k tokens. Tune if needed.
+    "keep": { "tokens": 32000 },
+    // Share of the model's window kept free before automatic compaction starts:
+    // "15%" compacts at ~850k on the 1M primary models, ~111k on a 131k model.
+    // Percentage form: opencode 2.1.2 silently ignored it, 2.5.1 honours it —
+    // checked with `opencode debug config` (fall back to an integer if dropped).
+    "buffer": "15%"
   },
   // =========================================================================
   //  PERMISSIONS — OpenCode is NOT sandboxed: every `shell` runs on the pod.
