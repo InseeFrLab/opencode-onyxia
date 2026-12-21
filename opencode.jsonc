@@ -16,9 +16,17 @@
   //    -> OpenCode calls {baseURL}/chat/completions
   //
   //  The "models" KEYS below are confirmed (curl .../api/models):
-  //  gemma4-26b-moe, qwen3-8-27b, qwen3-6-35b-moe, qwen3-vl, qwen3-cursor,
-  //  qwen3-embedding-8b, qwen-36. The gateway does not publish
-  //  context/output limits; see the note in INSTALL.md if generation truncates.
+  //  deepseek-4-1-flash, qwen4-35b-moe, gemma4-26b-moe, qwen3-8-27b,
+  //  qwen3-6-35b-moe, qwen3-vl, qwen3-cursor, qwen3-embedding-8b, qwen-36.
+  //  The gateway does not publish context/output limits; see the note in
+  //  INSTALL.md if generation truncates.
+  //
+  //  FALLBACK: agents point at the ALIASES `general` and `review` below, not
+  //  at raw model IDs. To fail over, repoint ONE `modelID` line:
+  //      general.modelID: deepseek-4-1-flash -> qwen3-8-27b
+  //      review.modelID:  qwen4-35b-moe      -> gemma4-26b-moe
+  //  Both fallback targets use the same reasoning_field / thinking-toggle
+  //  conventions, so no other change is needed. Config hot-reloads.
   //
   //  SAMPLING + THINKING MODE (v2 change): the gateway serves qwen3-8-27b with
   //  thinking ON by default (the response carries a "reasoning_content" field).
@@ -41,6 +49,75 @@
         "apiKey": "{env:OPENAI_API_KEY}"
       },
       "models": {
+        // =========================================================================
+        //  ALIASES — the single point of indirection every agent uses.
+        //  `modelID` is the wire name sent to the gateway; the key is the
+        //  selectable catalog ID. Repointing `modelID` IS the fallback lever.
+        //  Verified against the gateway (2026-12-21): both targets stream
+        //  reasoning in `reasoning_content` and accept the Qwen-style
+        //  `chat_template_kwargs.enable_thinking` toggle (reasoning_tokens
+        //  drops to 0 when false). `thinking:{type:disabled}` is REJECTED.
+        // =========================================================================
+        "general": {
+          // FALLBACK: change modelID to "qwen3-8-27b" to fail over (one line).
+          "modelID": "deepseek-4-1-flash",
+          "name": "General — DeepSeek 4.1 Flash (primary)",
+          "capabilities": { "tools": true },
+          // Thinking OFF by default: code agents stay fast and spend their
+          // output budget on code, not on a reasoning trace. The `plan` and
+          // `think` variants below re-enable it.
+          "body": {
+            "chat_template_kwargs": { "enable_thinking": false }
+          },
+          "variants": [
+            {
+              // build / python-ds / r-ds / mlops
+              "id": "build",
+              "body": { "temperature": 0.2 }
+            },
+            {
+              // Thinking mode: near-greedy decoding sends the reasoning trace
+              // into repetition loops — use the sampling the gateway recommends
+              // (temperature 0.6, top_p 0.95, top_k 20, min_p 0).
+              "id": "plan",
+              "body": {
+                "temperature": 0.6,
+                "top_p": 0.95,
+                "top_k": 20,
+                "min_p": 0,
+                "chat_template_kwargs": { "enable_thinking": true }
+              }
+            },
+            {
+              // Same sampling, selectable on ANY agent from the variant
+              // switcher (e.g. `build` + thinking for a hard debugging session)
+              // without changing agent: `onyxia/general#think`.
+              "id": "think",
+              "body": {
+                "temperature": 0.6,
+                "top_p": 0.95,
+                "top_k": 20,
+                "min_p": 0,
+                "chat_template_kwargs": { "enable_thinking": true }
+              }
+            }
+          ],
+          "limit": { "context": 131072, "output": 32768 }
+        },
+        "review": {
+          // FALLBACK: change modelID to "gemma4-26b-moe" to fail over (one line).
+          "modelID": "qwen4-35b-moe",
+          "name": "Review — Qwen4 35B MoE (primary)",
+          "capabilities": { "tools": true },
+          "variants": [
+            {
+              // Grading should be reproducible, not creative.
+              "id": "review",
+              "body": { "temperature": 0 }
+            }
+          ],
+          "limit": { "context": 131072, "output": 16384 }
+        },
         "qwen3-8-27b": {
           "name": "Qwen3 27B MoE — code & reasoning",
           "capabilities": { "tools": true },
@@ -116,10 +193,11 @@
     }
   },
   // ---- Default model ----
-  // The platform injects OPENAI_DEFAULT_MODEL=qwen3-6-35b-moe, and the gateway also serves
-  // `qwen-36` ("Coder"); this repo deliberately defaults to qwen3-8-27b (see git history).
-  // To try another model, declare it under providers.onyxia.models and select it with /models.
-  "model": "onyxia/qwen3-8-27b",
+  // Points at the `general` alias (currently deepseek-4-1-flash). The alias is
+  // the fallback lever: repoint general.modelID to fail over, no agent edits.
+  // To try another model, declare it under providers.onyxia.models and select
+  // it with /models.
+  "model": "onyxia/general",
   // <<< bare:end
   // ---- Default agent at startup ----
   "default_agent": "plan",
@@ -545,10 +623,11 @@
   //  automatically based on their "description" or invoked via @name.
   //  Each agent's system prompt lives in ./prompts/<agent>.md
   //
-  //  `plan` is the only agent running in thinking mode (Qwen3, `#plan`
-  //  variant): planning is where an explicit reasoning trace pays off.
-  //  `reviewer` stays on Gemma 4 on purpose — a second model gives a genuinely
-  //  different point of view.
+  //  `plan` is the only agent running in thinking mode (`#plan` variant on
+  //  the `general` alias, currently DeepSeek 4.1 Flash): planning is where an
+  //  explicit reasoning trace pays off. `reviewer` runs on the `review` alias
+  //  (currently Qwen4 35B MoE) on purpose — a different model family than the
+  //  general one gives a genuinely different point of view.
   //
   //  ⚠ "system" is inline prompt TEXT, not a path (v1 called it "prompt"). A
   //  bare "./prompts/x.md" is sent to the model verbatim as a 19-character
@@ -572,12 +651,12 @@
     // >>> bare-title:begin   (copied by `install.sh --bare`: keep these markers)
     // Session titles: cheap model (v1 "small_model").
     "title": {
-      "model": "onyxia/gemma4-26b-moe"
+      "model": "onyxia/general"
     },
     // <<< bare-title:end
     "build": {
       "mode": "primary",
-      "model": "onyxia/qwen3-8-27b#build",
+      "model": "onyxia/general#build",
       "system": "{file:./prompts/shared/base.md}\n\n{file:./prompts/build.md}\n\n{file:./prompts/shared/completion-contract.md}",
       "permissions": [
         { "action": "edit", "resource": "*", "effect": "allow" }
@@ -585,7 +664,7 @@
     },
     "plan": {
       "mode": "primary",
-      "model": "onyxia/qwen3-8-27b#plan",
+      "model": "onyxia/general#plan",
       "system": "{file:./prompts/shared/base.md}\n\n{file:./prompts/plan.md}",
       "permissions": [
         // Read-only EXCEPT its own plan files: that is where the acceptance
@@ -639,7 +718,7 @@
     "python-ds": {
       "mode": "subagent",
       "description": "Python data science / ML specialist on Onyxia (uv, ruff, polars, pandas, scikit-learn, pyarrow, s3fs). Use to write or refactor Python code for analysis, modelling, or pipelines.",
-      "model": "onyxia/qwen3-8-27b#build",
+      "model": "onyxia/general#build",
       "steps": 60,
       "system": "{file:./prompts/shared/base.md}\n\n{file:./prompts/python-ds.md}\n\n{file:./prompts/shared/completion-contract.md}",
       "permissions": [
@@ -649,7 +728,7 @@
     "r-ds": {
       "mode": "subagent",
       "description": "R data science specialist (tidyverse, data.table, targets, renv, testthat, aws.s3, arrow). Use for any R code for analysis, modelling, or reproducible pipelines.",
-      "model": "onyxia/qwen3-8-27b#build",
+      "model": "onyxia/general#build",
       "steps": 60,
       "system": "{file:./prompts/shared/base.md}\n\n{file:./prompts/r-ds.md}\n\n{file:./prompts/shared/completion-contract.md}",
       "permissions": [
@@ -659,7 +738,7 @@
     "mlops": {
       "mode": "subagent",
       "description": "Onyxia MLOps engineer: MLflow experiment tracking, parallel training via Argo Workflows (argo submit, CronWorkflow), GitOps deployment via ArgoCD, model packaging and productionization. Use to industrialize/deploy a model or schedule recurring jobs.",
-      "model": "onyxia/qwen3-8-27b#build",
+      "model": "onyxia/general#build",
       "steps": 60,
       "system": "{file:./prompts/shared/base.md}\n\n{file:./prompts/mlops.md}\n\n{file:./prompts/shared/completion-contract.md}",
       "permissions": [
@@ -669,7 +748,7 @@
     "reviewer": {
       "mode": "subagent",
       "description": "Fresh-context grader AND code reviewer (read-only). Give it the path to an acceptance file (usually .opencode/plans/<slug>.md) plus `git diff --stat`: it re-runs every check itself and returns PASS/FAIL per acceptance item (blocking), followed by quality/reproducibility/security findings (advisory). Invoke at the END of any task that changed a file, before telling the user it is done. Never edits, never commits, never deploys.",
-      "model": "onyxia/gemma4-26b-moe#review",
+      "model": "onyxia/review#review",
       "steps": 40,
       "system": "{file:./prompts/shared/base.md}\n\n{file:./prompts/reviewer.md}",
       "permissions": [
