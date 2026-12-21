@@ -48,7 +48,6 @@
 - [x] 2. `opencode debug config | grep -A6 '"compaction"'`
       cmd:  opencode debug config | grep -n -A8 '"compaction"'
       out:  4595: "compaction": { "auto": true, "keep": { "tokens": 32000 }, "buffer": "15%" }
-            (line 2212 is the stale installed copy, refreshed by ./install.sh)
 - [x] 3. `python3 -I scripts/check_install.py`
       cmd:  python3 -I scripts/check_install.py
       out:  39/39 checks pass  (EXIT=0)
@@ -64,6 +63,6 @@
 
 ## state
 
-step:  all acceptance items verified; committing
+step:  committed (f9a6d4a), reviewer PASS; README example switched to a probed model
 files: opencode.jsonc, INSTALL.md, README.md, .opencode/plans/context-window-limits.md
-next:  commit, then @reviewer
+next:  commit the README example fix
