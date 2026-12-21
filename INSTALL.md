@@ -276,10 +276,15 @@ With a clone, after a `git pull`, rerun:
   (README, "Permissions"). Check changes with
   `python3 -I scripts/check_permissions.py`.
 - The models being self-hosted, exchanges stay within the Insee perimeter.
-- The gateway does not publish context/output token limits; the `limit` values
-  in `opencode.jsonc` are conservative estimates. If long generations truncate
-  or the context overflows sooner than expected, adjust them (ask the platform
-  team for the deployed values).
+- The gateway does not publish context/output token limits, but vLLM enforces
+  them: a request with `max_tokens` above the model's `max_model_len` is
+  rejected with `cannot be greater than max_model_len=N`. The `limit` values in
+  `opencode.jsonc` are those real values (probed 2026-12-21): deepseek-4-1-flash
+  and qwen4-35b-moe 1 048 576, qwen3-8-27b 196 608, gemma4-26b-moe 131 072.
+  Re-probe after a model change:
+  `curl -s "$OPENAI_BASE_URL/chat/completions" -H "Authorization: Bearer $OPENAI_API_KEY" -H "Content-Type: application/json" -d '{"model":"<id>","messages":[{"role":"user","content":"hi"}],"max_tokens":5000000}'`.
+  `limit.input` is set alongside `limit.context`: OpenCode's window is
+  `limit.input` capped at `limit.context`.
 - OpenCode's own auth credentials (`opencode auth login`) are stored outside
   the repository (`~/.local/share/opencode/`); they cannot be committed by
   accident.

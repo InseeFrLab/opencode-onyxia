@@ -266,7 +266,7 @@ lift this repo's hard denies. `update` is read from the global config only.
   },
   "providers": { "onyxia": { "models": {                // add a model served by the gateway, then select it
     "qwen3-6-35b-moe": { "name": "Qwen3.6 35B MoE", "capabilities": { "tools": true },
-                         "limit": { "context": 131072, "output": 16384 } }
+                         "limit": { "context": 196608, "input": 196608, "output": 16384 } }
   } } }
 }
 ```
