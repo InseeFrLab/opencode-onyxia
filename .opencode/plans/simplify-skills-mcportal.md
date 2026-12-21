@@ -31,9 +31,9 @@
    `datagouv` entry, add `mcportal_*` / `opencode_read_mcp_resource` allow rules and
    deny them for `reviewer` and `dataviz-vision`; add ≥ 4 cases to
    `scripts/check_permissions.py`; update skill cases (`eda-duckdb` → `duckdb`).
-4. Reword `insee-public-data` (MCPortal-first routing, July 2026 snapshot caveat) and
-   `geodata` (IGN geodata MCP server); trim `AGENTS.md` duplicated blocks; shorten
-   `/check-secrets` to a pointer to `onyxia-security-audit`.
+4. Reword `insee-public-data` (MCPortal-first routing; the July 2026 snapshot caveat
+   was dropped by the user) and `geodata` (IGN geodata MCP server); trim `AGENTS.md`
+   duplicated blocks; shorten `/check-secrets` to a pointer to `onyxia-security-audit`.
 5. Cap every skill description at ≤ 35 words (sum ≤ 600).
 6. Update README/INSTALL MCP section, slides counts (`slides.qmd`,
    `make_harness.py`, `make_agent_loop.py` + regenerate `_harnais.qmd` / `_boucle.qmd`).
