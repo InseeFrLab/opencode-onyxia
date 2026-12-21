@@ -6,7 +6,31 @@ license: MIT
 
 # Sourcing French public data (Insee, data.gouv.fr)
 
-Order of preference: **Melodi API** (Insee data + metadata) → **s3://donnees-insee/diffusion** → data.gouv.fr / parquets → pynsee / R insee → CSV download (last resort).
+Order of preference: **MCPortal** (on-platform gateway, when it has the tool) → **Melodi API** (Insee data + metadata) → **s3://donnees-insee/diffusion** → data.gouv.fr / parquets → pynsee / R insee → CSV download (last resort).
+
+## 0. MCPortal — the platform's MCP gateway (try first)
+
+`mcportal` is enabled by default in `opencode.jsonc` and runs **on the platform**
+(`https://mcportal.lab.sspcloud.fr/mcp`), so context stays inside the SSP Cloud
+perimeter. It exposes three tools — `mcportal_search_tools`, `mcportal_call_tool`,
+`mcportal_send_feedback` — and `catalog://` resources (`catalog://servers`,
+`catalog://domains`, `catalog://servers/{name}/tools`, `catalog://guide`).
+The upstream tools are called as `{server}_{tool}`:
+
+| Upstream | Covers |
+|---|---|
+| `mcpdiffusion` | Melodi datasets, RMES, insee.fr |
+| `geodata` | IGN geocoding and admin boundaries |
+| `sirene` | SIRENE business register |
+| `dataviz` | data visualisation |
+| `datagouv` | data.gouv.fr datasets and resources |
+
+Workflow: `mcportal_search_tools` (find the tool) → `mcportal_call_tool` (call it
+by its `{server}_{tool}` name) → `mcportal_send_feedback` if a tool misbehaves.
+**Every MCP call asks for confirmation** (the permission rules match on the
+server name, not the tool name) — that is expected, not an error.
+
+If MCPortal has no tool for the need, fall through to the direct APIs below.
 
 ## 1. Melodi API — Insee's reference for data
 
@@ -134,15 +158,9 @@ If several analyses will hit the same file, copy it **once** to your S3 bucket
 
 ## 5. data.gouv.fr — secondary source
 
-- **datagouv MCP server** (`https://mcp.data.gouv.fr/mcp`): pre-declared but
-  disabled in `opencode.jsonc`. Enable it per-project (never globally) with an
-  `opencode.json` at the repo root:
-  ```json
-  { "mcp": { "servers": { "datagouv": { "type": "remote", "url": "https://mcp.data.gouv.fr/mcp", "disabled": false } } } }
-  ```
-  ⚠️ A remote MCP sends conversation context outside the platform — public
-  data queries only. Once enabled, use it to search datasets/resources and get
-  direct file URLs (prefer resources with `format: parquet`).
+- **data.gouv.fr via MCPortal**: the `datagouv` upstream of `mcportal` (see §0)
+  searches datasets/resources and returns direct file URLs (prefer resources
+  with `format: parquet`). No separate MCP server to declare.
 - Without MCP: the data.gouv.fr **tabular API** and catalog search
   (`https://www.data.gouv.fr/api/1/datasets/?q=...`) — `curl` requires user
   confirmation, which is expected.

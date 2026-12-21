@@ -85,6 +85,10 @@ Fallbacks if cartiflette is unavailable:
 - `https://geo.api.gouv.fr/communes?codeDepartement=59&format=geojson&geometry=contour`
 - IGN AdminExpress — authoritative commune/department/region contours; fetch via
   the `insee-public-data` skill.
+- **IGN geodata MCP server** (via `mcportal`, enabled by default): geocoding and
+  admin boundaries as MCP tools — `mcportal_search_tools` then
+  `mcportal_call_tool` with the `geodata_*` tool name (see `insee-public-data` §0).
+  Every MCP call asks for confirmation.
 
 ## CRS: choose deliberately
 
