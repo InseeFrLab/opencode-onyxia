@@ -250,6 +250,18 @@
     "buffer": "15%"
   },
   // =========================================================================
+  //  PLUGINS — npm packages loaded by the OpenCode server (installed on startup).
+  //  doom-loop: opencode v2 still accepts `doom_loop` in the permission schema
+  //  but nothing emits it (upstream anomalyco/opencode#59339), so an agent that
+  //  starts repeating the same tool call loops until the user interrupts.
+  //  This MIT plugin (metal-huang/opencode-doom-loop-detector) restores the
+  //  detector: it warns the model at 3 identical calls and routes the hard stop
+  //  through the native `doom_loop` permission ask at 6 (consecutive repeats,
+  //  periodic rotations, failure streaks). Pinned to an exact version so the
+  //  behaviour is reproducible; bump it deliberately.
+  // =========================================================================
+  "plugins": ["opencode-doom-loop-detector@0.3.5"],
+  // =========================================================================
   //  PERMISSIONS — OpenCode is NOT sandboxed: every `shell` runs on the pod.
   //  Three layers, from loosest to strictest (see README "Permissions"):
   //

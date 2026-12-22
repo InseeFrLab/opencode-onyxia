@@ -43,6 +43,14 @@ Not adopted: `mlflow-agent` (dispatcher that forbids doing the work itself), `ml
 Each vendored `SKILL.md` records `license: Apache-2.0` and `metadata.upstream` in its frontmatter.
 Classic experiment tracking (parameters, metrics, registry) stays with this repository's own `mlflow-tracking` skill.
 
+## 3. metal-huang/opencode-doom-loop-detector — MIT
+
+- Source: <https://github.com/metal-huang/opencode-doom-loop-detector> — npm `opencode-doom-loop-detector@0.3.5`
+- License: MIT, Copyright 2026 metal-huang — [`licenses/opencode-doom-loop-detector.LICENSE`](licenses/opencode-doom-loop-detector.LICENSE)
+- **Not vendored**: declared as an npm plugin in `opencode.jsonc` (`"plugins": ["opencode-doom-loop-detector@0.3.5"]`);
+  OpenCode installs it into its own cache on startup. Unmodified upstream build.
+- Restores the `doom_loop` permission ask that OpenCode v2 no longer emits (upstream issue #59339).
+
 ## Updating
 
 1. Review the upstream diff (`https://github.com/<owner>/<repo>/compare/<pinned-sha>...main`).

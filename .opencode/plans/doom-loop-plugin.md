@@ -1,0 +1,67 @@
+# Doom-loop guard — install the existing upstream plugin
+
+## 📋 specification
+
+### Acceptance list
+
+1. `grep -n '"plugins"' opencode.jsonc` → `"plugins": ["opencode-doom-loop-detector@0.3.5"]`
+2. `opencode plugin list` → `opencode.doom.loop  0.3.5  opencode-doom-loop-detector@0.3.5`
+3. `opencode api get /api/plugin` (project location) → `opencode.doom.loop` is `active`
+4. `diff -q opencode.jsonc ~/.config/opencode/opencode.jsonc` → no output (installed copy refreshed)
+5. `python3 -I scripts/check_install.py` → `39/39 checks pass` (exit 0)
+6. `python3 -I scripts/check_permissions.py` → `271/271 cases match` (exit 0)
+7. `grep -c "doom-loop\|doom_loop" README.md THIRD_PARTY.md` → both ≥ 1, and
+   `licenses/opencode-doom-loop-detector.LICENSE` exists
+
+### Steps
+
+1. Add `"plugins": ["opencode-doom-loop-detector@0.3.5"]` to `opencode.jsonc` (pinned, MIT,
+   metal-huang/opencode-doom-loop-detector — the plugin proposed in anomalyco/opencode#59339).
+2. Run `./install.sh` so `~/.config/opencode/opencode.jsonc` matches.
+3. Document it in `README.md` (new "Doom-loop guard (plugin)" section) and `THIRD_PARTY.md`
+   (section 3, not vendored), ship the upstream `LICENSE` under `licenses/`.
+4. Re-run the two repo checks.
+
+### Out of scope
+
+- writing a custom plugin (the user asked for the existing upstream one);
+- adding a `doom_loop` permission rule to `opencode.jsonc` (the plugin's evaluate hook turns the
+  host default into an `ask`; no rule needed);
+- vendoring the plugin source into `.opencode/plugins/` (it is an npm package with host peer deps).
+
+### Risks
+
+- OpenCode installs the npm package on startup → needs `registry.npmjs.org` at first load
+  (verified: cached under `~/.cache/opencode/npm/opencode-doom-loop-detector@0.3.5/`);
+- version pin `0.3.5` must be bumped deliberately;
+- the plugin's `doom_loop` ask is the escape hatch: allow / deny with feedback.
+
+## evidence
+
+- [x] 1. `grep -n '"plugins"' opencode.jsonc`
+      cmd:  grep -n '"plugins"' opencode.jsonc
+      out:  263:  "plugins": ["opencode-doom-loop-detector@0.3.5"],
+- [x] 2. `opencode plugin list`
+      cmd:  opencode plugin list
+      out:  ID                  VERSION  SOURCE
+            opencode.doom.loop  0.3.5    opencode-doom-loop-detector@0.3.5
+- [x] 3. `/api/plugin` (project location)
+      cmd:  opencode api get /api/plugin -H "x-opencode-directory: /home/onyxia/work/opencode-onyxia"
+      out:  opencode.doom.loop opencode-doom-loop-detector@0.3.5 active
+- [x] 4. `diff -q opencode.jsonc ~/.config/opencode/opencode.jsonc`
+      cmd:  ./install.sh && diff -q opencode.jsonc ~/.config/opencode/opencode.jsonc && echo SAME
+      out:  ✓ Installed. / SAME
+- [x] 5. `python3 -I scripts/check_install.py`
+      cmd:  python3 -I scripts/check_install.py 2>&1 | tail -2
+      out:  39/39 checks pass
+- [x] 6. `python3 -I scripts/check_permissions.py`
+      cmd:  python3 -I scripts/check_permissions.py 2>&1 | tail -2
+      out:  271/271 cases match
+- [x] 7. docs + license
+      cmd:  grep -c "doom-loop\|doom_loop" README.md THIRD_PARTY.md; ls -l licenses/opencode-doom-loop-detector.LICENSE
+      out:  README.md:4  THIRD_PARTY.md:5  / -rw-r--r-- 1068 licenses/opencode-doom-loop-detector.LICENSE
+
+## state
+step:  committed, awaiting reviewer
+files: opencode.jsonc, README.md, THIRD_PARTY.md, licenses/opencode-doom-loop-detector.LICENSE, .opencode/plans/doom-loop-plugin.md
+next:  @reviewer
