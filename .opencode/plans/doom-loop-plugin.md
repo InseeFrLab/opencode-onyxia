@@ -9,8 +9,9 @@
 3. `opencode api get /api/plugin` (project location) → `opencode.doom.loop` is `active`
 4. `diff -q opencode.jsonc ~/.config/opencode/opencode.jsonc` → no output (installed copy refreshed)
 5. `python3 -I scripts/check_install.py` → `39/39 checks pass` (exit 0)
-6. `python3 -I scripts/check_permissions.py` → `276/276 cases match` (exit 0), including the reviewer's
-   read-only `opencode` allows and the `opencode api post` / `opencode plugin add` denies
+6. `python3 -I scripts/check_permissions.py` → `277/277 cases match` (exit 0), including the reviewer's
+   read-only `opencode` allows (`--version`, `plugin list`, `api get`, `debug config`), `git check-ignore`,
+   and the `opencode api post` / `opencode plugin add` denies
 7. `grep -c "doom-loop\|doom_loop" README.md THIRD_PARTY.md` → both ≥ 1, and
    `licenses/opencode-doom-loop-detector.LICENSE` exists
 8. `git check-ignore -v session-d46d5ba6-b51d-4d2f-8906-60c2230f1849.md` → ignored by `.gitignore` (`session-*.md`)
@@ -61,8 +62,8 @@
       cmd:  python3 -I scripts/check_install.py 2>&1 | tail -2
       out:  39/39 checks pass
 - [x] 6. `python3 -I scripts/check_permissions.py`
-      cmd:  python3 -I scripts/check_permissions.py 2>&1 | tail -4
-      out:  276/276 cases match
+      cmd:  python3 -I scripts/check_permissions.py 2>&1 | tail -2
+      out:  277/277 cases match
 - [x] 7. docs + license
       cmd:  grep -c "doom-loop\|doom_loop" README.md THIRD_PARTY.md; ls -l licenses/opencode-doom-loop-detector.LICENSE
       out:  README.md:4  THIRD_PARTY.md:5  / -rw-r--r-- 1068 licenses/opencode-doom-loop-detector.LICENSE
@@ -71,7 +72,7 @@
       out:  .gitignore:40:session-*.md	session-d46d5ba6-b51d-4d2f-8906-60c2230f1849.md
 
 ## state
-step:  round-1 findings fixed, committed, awaiting reviewer round 2
+step:  reviewer round 2 PASS; both 🟡 warnings fixed (git check-ignore allow + opencode --version case)
 files: opencode.jsonc, README.md, THIRD_PARTY.md, licenses/opencode-doom-loop-detector.LICENSE,
        .gitignore, scripts/check_permissions.py, .opencode/plans/doom-loop-plugin.md
-next:  @reviewer
+next:  report to user

@@ -828,6 +828,7 @@
         { "action": "shell", "resource": "git diff*", "effect": "allow" },
         { "action": "shell", "resource": "git log*", "effect": "allow" },
         { "action": "shell", "resource": "git show*", "effect": "allow" },
+        { "action": "shell", "resource": "git check-ignore*", "effect": "allow" },
         // -- actually re-run the checks (this is the point of the agent)
         { "action": "shell", "resource": "uv run *", "effect": "allow" },
         { "action": "shell", "resource": "uv sync*", "effect": "allow" },

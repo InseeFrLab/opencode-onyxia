@@ -319,6 +319,7 @@ CASES = (
         ("reviewer", "shell", "tail -n 5 log.txt", "allow"),
         ("reviewer", "shell", "jq . x.json", "allow"),
         ("reviewer", "shell", "uv run pytest -q", "allow"),
+        ("reviewer", "shell", "opencode --version", "allow"),
         ("reviewer", "shell", "opencode plugin list", "allow"),
         ("reviewer", "shell", "opencode api get /api/plugin", "allow"),
         ("reviewer", "shell", "opencode debug config", "allow"),
