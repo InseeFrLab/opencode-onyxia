@@ -141,8 +141,9 @@ model it currently serves. That indirection is the failover lever — repoint ON
 `review.modelID: qwen4-35b-moe → gemma4-26b-moe`).
 
 ### Sampling and thinking mode (model variants)
-The config pins `chat_template_kwargs.enable_thinking` to `false` on every reasoning model entry
-(`general`, `qwen3-8-27b`…) rather than relying on the gateway default; the `plan` variant turns it back on.
+The config pins `chat_template_kwargs.enable_thinking` to `false` on the `general` and `qwen3-8-27b`
+entries rather than relying on the gateway default; the `plan` variant turns it back on. The `review`
+alias (`qwen4-35b-moe`) leaves it to the gateway default.
 
 > **OpenCode v2 change:** an agent's `request.body` (v1: `temperature`, `top_p`, `options`) is
 > accepted but **never sent to the model**. Sampling and provider options therefore live in
