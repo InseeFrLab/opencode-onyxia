@@ -9,9 +9,11 @@
 3. `opencode api get /api/plugin` (project location) → `opencode.doom.loop` is `active`
 4. `diff -q opencode.jsonc ~/.config/opencode/opencode.jsonc` → no output (installed copy refreshed)
 5. `python3 -I scripts/check_install.py` → `39/39 checks pass` (exit 0)
-6. `python3 -I scripts/check_permissions.py` → `271/271 cases match` (exit 0)
+6. `python3 -I scripts/check_permissions.py` → `276/276 cases match` (exit 0), including the reviewer's
+   read-only `opencode` allows and the `opencode api post` / `opencode plugin add` denies
 7. `grep -c "doom-loop\|doom_loop" README.md THIRD_PARTY.md` → both ≥ 1, and
    `licenses/opencode-doom-loop-detector.LICENSE` exists
+8. `git check-ignore -v session-d46d5ba6-b51d-4d2f-8906-60c2230f1849.md` → ignored by `.gitignore` (`session-*.md`)
 
 ### Steps
 
@@ -20,7 +22,11 @@
 2. Run `./install.sh` so `~/.config/opencode/opencode.jsonc` matches.
 3. Document it in `README.md` (new "Doom-loop guard (plugin)" section) and `THIRD_PARTY.md`
    (section 3, not vendored), ship the upstream `LICENSE` under `licenses/`.
-4. Re-run the two repo checks.
+4. Reviewer follow-up (round 1 FAIL on items 2–3: its shell policy denied every `opencode` call):
+   allow `opencode --version`, `opencode plugin list*`, `opencode api get *`, `opencode debug config*`
+   for `reviewer` only (POST and `plugin add` stay denied), add 5 cases to `check_permissions.py`;
+   ignore session transcripts (`session-*.md`) in `.gitignore`.
+5. Re-run the two repo checks.
 
 ### Out of scope
 
@@ -55,13 +61,17 @@
       cmd:  python3 -I scripts/check_install.py 2>&1 | tail -2
       out:  39/39 checks pass
 - [x] 6. `python3 -I scripts/check_permissions.py`
-      cmd:  python3 -I scripts/check_permissions.py 2>&1 | tail -2
-      out:  271/271 cases match
+      cmd:  python3 -I scripts/check_permissions.py 2>&1 | tail -4
+      out:  276/276 cases match
 - [x] 7. docs + license
       cmd:  grep -c "doom-loop\|doom_loop" README.md THIRD_PARTY.md; ls -l licenses/opencode-doom-loop-detector.LICENSE
       out:  README.md:4  THIRD_PARTY.md:5  / -rw-r--r-- 1068 licenses/opencode-doom-loop-detector.LICENSE
+- [x] 8. session transcript ignored
+      cmd:  git check-ignore -v session-d46d5ba6-b51d-4d2f-8906-60c2230f1849.md
+      out:  .gitignore:40:session-*.md	session-d46d5ba6-b51d-4d2f-8906-60c2230f1849.md
 
 ## state
-step:  committed, awaiting reviewer
-files: opencode.jsonc, README.md, THIRD_PARTY.md, licenses/opencode-doom-loop-detector.LICENSE, .opencode/plans/doom-loop-plugin.md
+step:  round-1 findings fixed, committed, awaiting reviewer round 2
+files: opencode.jsonc, README.md, THIRD_PARTY.md, licenses/opencode-doom-loop-detector.LICENSE,
+       .gitignore, scripts/check_permissions.py, .opencode/plans/doom-loop-plugin.md
 next:  @reviewer
