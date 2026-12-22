@@ -7,6 +7,16 @@ within the Insee perimeter).
 
 Slides (French): <https://inseefrlab.github.io/opencode-onyxia/>, the harness and its measured effect.
 
+## Table of contents
+- [Contents](#contents) — the repository layout
+- [Installation](#installation-summary--detailed-guide-in-installmd) — init script, manual install, endpoint check
+- [Usage](#usage) — agents, skills, slash commands
+- [Model allocation](#model-allocation) — `general` / `review` aliases and thinking-mode variants
+- [Migrated from OpenCode v1](#migrated-from-opencode-v1) — what changed in the v2 format
+- [Third-party skills](#third-party-skills) · [Bundled MCP servers](#bundled-mcp-servers) · [Doom-loop guard (plugin)](#doom-loop-guard-plugin)
+- [Security / confidentiality](#security--confidentiality) · [Permissions](#permissions-only-dangerous-things-ask)
+- [Overriding the config for one project](#overriding-the-config-for-one-project) · [Customization](#customization)
+
 ## Contents
 ```
 opencode-onyxia/
@@ -28,7 +38,7 @@ opencode-onyxia/
 ├── prompts/                       # one system prompt per agent
 │   ├── build.md  plan.md  python-ds.md  r-ds.md  mlops.md  reviewer.md  dataviz-vision.md
 └── .opencode/
-    ├── commands/                  # slash commands (/new-project, /check-secrets, /diagnose)
+    ├── commands/                  # slash commands (/new-project, /check-secrets, /diagnose, /verify)
     ├── skills/                    # know-how loaded on demand (1 folder = 1 skill, 14 by default)
     │   ├── onyxia-storage-s3/     # S3/MinIO access (+ references/, scripts/check_s3.sh)
     │   ├── duckdb/                # EDA over S3 + DuckDB syntax lookup (+ scripts/profile_parquet.py,
@@ -96,9 +106,11 @@ Manual install from a clone:
      -H "Authorization: Bearer $OPENAI_API_KEY" -H "Content-Type: application/json" \
      -d '{"model":"qwen3-8-27b","messages":[{"role":"user","content":"ping"}],"max_tokens":5}'
    ```
-   The model ids (`qwen3-8-27b`, `gemma4-26b-moe`, `qwen3-vl`) are
-   confirmed and already present in the config.
+   The gateway serves the `general` / `review` targets (`deepseek-4-1-flash`, `qwen4-35b-moe`),
+   their fallbacks (`qwen3-8-27b`, `gemma4-26b-moe`) and `qwen3-vl` — all already present in the config.
 5. **Launch**: `opencode` then `/models` to confirm the models are listed.
+6. **Sanity check** (no model needed, ~1 min): `python3 -I scripts/check_install.py` (39 checks)
+   and `python3 -I scripts/check_permissions.py`.
 
 ## Usage
 - **Switch between primary agents** (`build` ⇄ `plan`): **Tab** key.
@@ -112,7 +124,9 @@ Manual install from a clone:
     tests, `.gitignore`, nbstripout, parameterized S3 paths, Quarto stub);
   - `/check-secrets` — scan the repo (tree, staged, remotes, recent history)
     for leaked credentials before committing;
-  - `/diagnose` — run the Onyxia runbook when a service or job misbehaves.
+  - `/diagnose` — run the Onyxia runbook when a service or job misbehaves;
+  - `/verify` — delegate to `reviewer` to grade the work against its
+    acceptance list from a fresh context (PASS/FAIL).
 
 ## Model allocation
 | Model | Role in the config |
@@ -121,20 +135,24 @@ Manual install from a clone:
 | `review` (Qwen4 35B MoE) | agent `reviewer` (variant `#review`, diverse point of view) |
 | `qwen3-vl` | agent `dataviz-vision` (variant `#vision`) — reading charts, diagrams, screenshots |
 
+`general` and `review` are **aliases**, not wire model names: each has a `modelID` pointing at the gateway
+model it currently serves. That indirection is the failover lever — repoint ONE `modelID` line in
+`opencode.jsonc` and the config hot-reloads (`general.modelID: deepseek-4-1-flash → qwen3-8-27b`,
+`review.modelID: qwen4-35b-moe → gemma4-26b-moe`).
+
 ### Sampling and thinking mode (model variants)
-The gateway serves `qwen3-8-27b` with thinking **on** by default. The config does not rely
-on that: `chat_template_kwargs.enable_thinking` is pinned to `false` on the model entry, and the
-`plan` agent turns it back on.
+The config pins `chat_template_kwargs.enable_thinking` to `false` on every reasoning model entry
+(`general`, `qwen3-8-27b`…) rather than relying on the gateway default; the `plan` variant turns it back on.
 
 > **OpenCode v2 change:** an agent's `request.body` (v1: `temperature`, `top_p`, `options`) is
 > accepted but **never sent to the model**. Sampling and provider options therefore live in
 > model **variants** (`providers.onyxia.models.<model>.variants`), and an agent selects one with
-> `provider/model#variant`, e.g. `"model": "onyxia/qwen3-8-27b#plan"`.
+> `provider/model#variant`, e.g. `"model": "onyxia/general#plan"`.
 
-To get a reasoning trace on another agent, point it at the `#plan` variant, or pick the `#think` variant of
-`onyxia/qwen3-8-27b` for a session (same settings, usable on any agent): thinking on with the sampling Qwen
-recommends for it — `temperature` 0.6, `top_p` 0.95, `top_k` 20, `min_p` 0 (Qwen3 loops on repetitions when it
-reasons under near-greedy decoding). Or add your own variant:
+To get a reasoning trace on another agent, point it at the `#plan` variant, or pick `onyxia/general#think`
+usable on any agent: thinking on with the sampling recommended for it — `temperature` 0.6, `top_p` 0.95,
+`top_k` 20, `min_p` 0 (a reasoning model loops on repetitions under near-greedy decoding). The same
+`#plan`/`#think` variants exist on the fallback entry `onyxia/qwen3-8-27b`. Or add your own variant:
 ```jsonc
 "variants": [
   { "id": "deep", "body": { "temperature": 0.6, "top_p": 0.95,
@@ -169,7 +187,8 @@ Two `remote` servers are pre-declared in `opencode.jsonc`:
 - **mcportal** (`https://mcportal.lab.sspcloud.fr/mcp`) — **enabled by default**. The SSP Cloud
   gateway to the platform's MCP servers (`mcpdiffusion`, `geodata`, `sirene`, `dataviz`, `datagouv`).
   It runs on the platform, so context stays inside the SSP Cloud perimeter. Every MCP call asks for
-  confirmation (the permission rules match on the server name, not the tool name).
+  confirmation (`mcp` / `opencode_read_mcp_resource` permissions; the rules match on the server
+  name, not the tool name). Usable on SSP Cloud only.
 - **excalidraw** (diagrams, requires `EXCALIDRAW_API_KEY`) — `"disabled": true`.
 
 Activation and confidentiality precautions: see `INSTALL.md`.
@@ -271,13 +290,13 @@ lift this repo's hard denies. `update` is read from the global config only.
 // opencode.jsonc
 {
   "agents": {
-    "build": { "model": "onyxia/qwen3-8-27b#think" },   // thinking mode for this project (variants: see above)
+    "build": { "model": "onyxia/general#think" },       // thinking mode for this project (variants: see above)
     "python-ds": { "steps": 25 },                       // the shipped prompt, permissions and model are kept
     "reviewer": { "disabled": true }                    // remove a shipped agent
   },
   "providers": { "onyxia": { "models": {                // add a model served by the gateway, then select it
     "qwen3-8-27b": { "name": "Qwen3 27B MoE", "capabilities": { "tools": true },
-                     "limit": { "context": 196608, "input": 196608, "output": 16384 } }  // probed max_model_len
+                     "limit": { "context": 196608, "input": 196608, "output": 32768 } }  // probed max_model_len
   } } }
 }
 ```
