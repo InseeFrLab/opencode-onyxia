@@ -36,6 +36,9 @@ data/
 *.pkl
 mlruns/
 
+# --- OpenCode session exports (transcripts, never versioned) ---
+session-*.md
+
 # --- System / editors ---
 .DS_Store
 Thumbs.db

@@ -818,6 +818,11 @@
         { "action": "shell", "resource": "pwd", "effect": "allow" },
         { "action": "shell", "resource": "which *", "effect": "allow" },
         { "action": "shell", "resource": "date", "effect": "allow" },
+        // -- read-only opencode inspection (the reviewer must be able to re-run the config checks)
+        { "action": "shell", "resource": "opencode --version", "effect": "allow" },
+        { "action": "shell", "resource": "opencode plugin list*", "effect": "allow" },
+        { "action": "shell", "resource": "opencode api get *", "effect": "allow" },
+        { "action": "shell", "resource": "opencode debug config*", "effect": "allow" },
         { "action": "shell", "resource": "git status", "effect": "allow" },
         { "action": "shell", "resource": "git status*", "effect": "allow" },
         { "action": "shell", "resource": "git diff*", "effect": "allow" },
