@@ -10,7 +10,7 @@ Slides (French): <https://inseefrlab.github.io/opencode-onyxia/>, the harness an
 ## Contents
 ```
 opencode-onyxia/
-├── opencode.jsonc                 # main config (native opencode v2): providers, models/variants, agents, permissions, MCP
+├── opencode.jsonc                 # main config (native opencode v2): providers, models/variants, agents, permissions, MCP, plugins
 ├── AGENTS.md                      # Onyxia context shared by ALL agents (loaded automatically)
 ├── install.sh                     # GLOBAL install into ~/.config/opencode (all projects)
 ├── onyxia-init.sh                 # Onyxia personal init script: installs opencode + a released config at service start
@@ -19,7 +19,7 @@ opencode-onyxia/
 ├── .github/workflows/release.yml  # checks on PRs; on a v* tag builds and publishes the release tarball
 ├── .github/workflows/slides.yml   # renders docs/slides and publishes it to GitHub Pages
 ├── docs/slides/                   # Quarto revealjs deck (figures/_variables.yml from scripts/make_slide_figs.py)
-├── THIRD_PARTY.md  UPSTREAM.lock  # skills adapted from duckdb/duckdb-skills (MIT) and mlflow/skills (Apache-2.0)
+├── THIRD_PARTY.md  UPSTREAM.lock  # skills adapted from duckdb/duckdb-skills (MIT) and mlflow/skills (Apache-2.0), doom-loop plugin (MIT)
 ├── licenses/                      # upstream licenses
 ├── scripts/vendor_mlflow_skills.py# re-creates the vendored mlflow-* skills from the pinned upstream revision
 ├── scripts/check_permissions.py   # model-free test of the permission rules (allow/ask/deny table)
@@ -173,6 +173,17 @@ Two `remote` servers are pre-declared in `opencode.jsonc`:
 - **excalidraw** (diagrams, requires `EXCALIDRAW_API_KEY`) — `"disabled": true`.
 
 Activation and confidentiality precautions: see `INSTALL.md`.
+
+## Doom-loop guard (plugin)
+
+OpenCode v2 still accepts `doom_loop` in its permission schema, but no built-in code emits it
+([anomalyco/opencode#59339](https://github.com/anomalyco/opencode/issues/59339)): an agent that starts
+repeating the same tool call loops until the user interrupts. `opencode.jsonc` therefore loads
+[`opencode-doom-loop-detector`](https://github.com/metal-huang/opencode-doom-loop-detector) (MIT,
+pinned to `0.3.5`), which restores the detector: a soft warning at 3 identical calls, then the native
+`doom_loop` permission ask at 6 — consecutive repeats, periodic rotations (A/B/A/B) and failure streaks.
+OpenCode installs the npm package on startup; `opencode plugin list` shows it as `opencode.doom.loop`.
+No configuration is needed: the ask is the escape hatch (allow / deny with feedback).
 
 ## Security / confidentiality
 - OpenCode is not sandboxed: `shell` commands really execute on the pod. Routine data science work
